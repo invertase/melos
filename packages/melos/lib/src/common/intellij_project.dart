@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart' as xml;
 
-import '../common/utils.dart' as utils;
 import '../package.dart';
 import '../workspace.dart';
 import 'intellij_templates.g.dart';
@@ -12,8 +11,6 @@ import 'platform.dart';
 
 const String kRunConfigurationPrefix = 'melos_';
 
-const String _kTemplatesDirName = 'templates';
-const String _kIntellijDirName = 'intellij';
 const String _kDotIdeaDirName = '.idea';
 const String _kTmplExtension = '.tmpl';
 
@@ -24,23 +21,6 @@ class IntellijProject {
     : _workspace = workspace;
 
   final MelosWorkspace _workspace;
-
-  Future<String>? _pathTemplates;
-
-  /// Fully qualified path to the intellij templates shipped as part of Melos.
-  Future<String> get pathTemplates =>
-      _pathTemplates ??= _resolvePathTemplates();
-
-  Future<String> _resolvePathTemplates() async {
-    // For a globally-activated Melos with a custom PUB_CACHE, the
-    // isolate-resolved root can point into the default pub-cache even though
-    // the templates live in PUB_CACHE (see invertase/melos#749).
-    final melosRoot = utils.applyPubCacheOverride(
-      await utils.getMelosRoot(),
-      probeSubdirectory: _kTemplatesDirName,
-    );
-    return p.join(melosRoot, _kTemplatesDirName, _kIntellijDirName);
-  }
 
   Directory get runConfigurationsDir =>
       Directory(p.join(dotIdeaDir.path, 'runConfigurations'));
@@ -86,10 +66,6 @@ class IntellijProject {
 
   String pathPackageModuleIml(Package package) {
     return p.join(package.path, '${packageModuleName(package)}.iml');
-  }
-
-  Future<String> pathTemplatesForDirectory(String directory) async {
-    return p.join(await pathTemplates, directory);
   }
 
   String injectTemplateVariable({
