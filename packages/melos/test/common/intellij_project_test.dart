@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:melos/src/common/environment_variable_key.dart';
 import 'package:melos/src/common/intellij_project.dart';
+import 'package:melos/src/common/intellij_templates.g.dart';
 import 'package:melos/src/common/io.dart';
+import 'package:melos/src/common/utils.dart' as utils;
 import 'package:path/path.dart' as p;
 import 'package:platform/platform.dart' show FakePlatform;
 import 'package:pubspec_parse/pubspec_parse.dart';
@@ -986,6 +988,88 @@ $runArguments
           environment: const {'HOME': '/root'},
         ),
       ),
+    );
+  });
+
+  group('bundled IntelliJ templates', () {
+    test(
+      'match every template file under templates/intellij on disk',
+      () async {
+        final melosRoot = await utils.getMelosRoot();
+        final templatesDir = Directory(
+          p.join(melosRoot, 'templates', 'intellij'),
+        );
+        final diskTemplates = <String, String>{};
+        for (final entity in templatesDir.listSync(recursive: true)) {
+          if (entity is! File || !entity.path.endsWith('.tmpl')) {
+            continue;
+          }
+          final key = p.posix.joinAll(
+            p.split(p.relative(entity.path, from: templatesDir.path)),
+          );
+          diskTemplates[key] = entity.readAsStringSync().replaceAll(
+            '\r\n',
+            '\n',
+          );
+        }
+
+        expect(
+          intellijTemplates.keys.toSet(),
+          diskTemplates.keys.toSet(),
+          reason:
+              'Embedded IntelliJ templates are out of sync with '
+              'templates/intellij/. Run '
+              '"dart run scripts/generate_templates.dart" to regenerate.',
+        );
+
+        for (final entry in diskTemplates.entries) {
+          expect(
+            intellijTemplates[entry.key],
+            entry.value,
+            reason:
+                'Embedded template "${entry.key}" differs from disk. '
+                'Run "dart run scripts/generate_templates.dart" to regenerate.',
+          );
+        }
+      },
+    );
+
+    test(
+      'readFileTemplate returns bundled templates and rejects unknown names',
+      () async {
+        final tempDir = createTestTempDir();
+        final workspace = VirtualWorkspaceBuilder(
+          path: tempDir.path,
+          '''
+          packages:
+            - .
+          ''',
+        ).build();
+        final project = IntellijProject.fromWorkspace(workspace);
+
+        expect(
+          await project.readFileTemplate('modules.xml'),
+          intellijTemplates['modules.xml.tmpl'],
+        );
+        expect(
+          await project.readFileTemplate(
+            'dart_package_module.iml',
+            templateCategory: 'modules',
+          ),
+          intellijTemplates['modules/dart_package_module.iml.tmpl'],
+        );
+        expect(
+          await project.readFileTemplate(
+            'dart_run.xml',
+            templateCategory: 'runConfigurations',
+          ),
+          intellijTemplates['runConfigurations/dart_run.xml.tmpl'],
+        );
+        await expectLater(
+          project.readFileTemplate('nonexistent.xml'),
+          throwsArgumentError,
+        );
+      },
     );
   });
 }

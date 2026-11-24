@@ -6,6 +6,7 @@ import 'package:xml/xml.dart' as xml;
 import '../common/utils.dart' as utils;
 import '../package.dart';
 import '../workspace.dart';
+import 'intellij_templates.g.dart';
 import 'io.dart';
 import 'platform.dart';
 
@@ -23,8 +24,6 @@ class IntellijProject {
     : _workspace = workspace;
 
   final MelosWorkspace _workspace;
-
-  final Map<String, String> _cacheTemplates = <String, String>{};
 
   Future<String>? _pathTemplates;
 
@@ -116,28 +115,23 @@ class IntellijProject {
     return updatedTemplate;
   }
 
-  /// Reads a file template from the templates directory.
-  ///
-  /// Additionally keeps a cache to reduce reads.
+  /// Reads a bundled file template.
   Future<String> readFileTemplate(
     String fileName, {
     String? templateCategory,
   }) async {
-    if (_cacheTemplates[fileName] != null) {
-      return _cacheTemplates[fileName]!;
+    final templateKey = templateCategory != null
+        ? '$templateCategory/$fileName$_kTmplExtension'
+        : '$fileName$_kTmplExtension';
+
+    final template = intellijTemplates[templateKey];
+    if (template == null) {
+      throw ArgumentError.value(
+        templateKey,
+        'fileName',
+        'Unknown IntelliJ template',
+      );
     }
-
-    String templatesRootPath;
-    if (templateCategory != null) {
-      templatesRootPath = await pathTemplatesForDirectory(templateCategory);
-    } else {
-      templatesRootPath = await pathTemplates;
-    }
-
-    final templateFile = p.join(templatesRootPath, '$fileName$_kTmplExtension');
-    final template = await readTextFileAsync(templateFile);
-
-    _cacheTemplates[fileName] = template;
 
     return template;
   }

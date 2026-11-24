@@ -415,9 +415,16 @@ Future<String> getMelosRoot() => _melosRoot ??= _resolveMelosRoot();
 
 Future<String> _resolveMelosRoot() async {
   final melosPackageFileUri = await Isolate.resolvePackageUri(melosPackageUri);
+  if (melosPackageFileUri == null) {
+    throw StateError(
+      'Could not resolve package root for $melosPackageUri. '
+      'Package URI resolution is unavailable when running as a '
+      'compiled executable.',
+    );
+  }
 
   // Get from lib/melos.dart to the package root
-  return p.normalize('${melosPackageFileUri!.toFilePath()}/../..');
+  return p.normalize('${melosPackageFileUri.toFilePath()}/../..');
 }
 
 String melosStatePathForDirectory(String directory) =>
