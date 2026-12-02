@@ -344,6 +344,16 @@ void main() {
     );
 
     test(
+      'is false when a directory only ends with app-bundles',
+      withMockPlatform(
+        () => expect(isDartInstallation, isFalse),
+        platform: FakePlatform(
+          resolvedExecutable: p.join('my-app-bundles', 'melos', 'bin', 'melos'),
+        ),
+      ),
+    );
+
+    test(
       'is false when running from another app bundle',
       withMockPlatform(
         () => expect(isDartInstallation, isFalse),
