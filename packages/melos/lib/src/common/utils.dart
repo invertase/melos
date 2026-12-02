@@ -295,6 +295,11 @@ bool get isCI {
       keys.contains('RUN_ID');
 }
 
+/// Whether Melos runs from an app bundle created by `dart install`.
+bool get isDartInstallation => currentPlatform.resolvedExecutable.contains(
+  p.separator + p.join('app-bundles', 'melos') + p.separator,
+);
+
 String printablePath(String path) {
   return p.posix
       .prettyUri(p.posix.normalize(path))
