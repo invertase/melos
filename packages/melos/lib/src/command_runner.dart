@@ -146,7 +146,13 @@ FutureOr<void> melosEntryPoint(
       final latestVersion = update.version;
       final isGlobal = context.localInstallation == null;
 
-      if (isGlobal) {
+      if (isGlobal && utils.isDartInstallation) {
+        logger.log(
+          'There is a new version of $packageName available '
+          '($latestVersion). Run `dart install $packageName@$latestVersion` '
+          'to update.',
+        );
+      } else if (isGlobal) {
         final shouldUpdate = utils.promptBool(
           message:
               'There is a new version of $packageName available '

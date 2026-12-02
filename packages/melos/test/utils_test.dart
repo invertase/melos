@@ -312,6 +312,55 @@ void main() {
     });
   });
 
+  group('isDartInstallation', () {
+    test(
+      'is true when running from a dart install app bundle',
+      withMockPlatform(
+        () => expect(isDartInstallation, isTrue),
+        platform: FakePlatform(
+          resolvedExecutable: p.join(
+            'home',
+            '.dart-tool',
+            'install',
+            'app-bundles',
+            'melos',
+            'hosted',
+            'bundle',
+            'bin',
+            'melos',
+          ),
+        ),
+      ),
+    );
+
+    test(
+      'is false when running from the Dart VM',
+      withMockPlatform(
+        () => expect(isDartInstallation, isFalse),
+        platform: FakePlatform(
+          resolvedExecutable: p.join('sdk', 'bin', 'dart'),
+        ),
+      ),
+    );
+
+    test(
+      'is false when running from another app bundle',
+      withMockPlatform(
+        () => expect(isDartInstallation, isFalse),
+        platform: FakePlatform(
+          resolvedExecutable: p.join(
+            'app-bundles',
+            'melos_extra',
+            'hosted',
+            'bundle',
+            'bin',
+            'melos_extra',
+          ),
+        ),
+      ),
+    );
+  });
+
   group('mergeYaml', () {
     test('correctly handles value overriding', () {
       final base = {
