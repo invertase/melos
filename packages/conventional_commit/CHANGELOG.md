@@ -1,3 +1,7 @@
+## 1.0.0
+
+ - **FIX**(conventional_commit): preserve body text matching a footer ([#1126](https://github.com/invertase/melos/issues/1126)). ([c654e3a6](https://github.com/invertase/melos/commit/c654e3a6d58175ce04c9fa72fef1c117623e53e4))
+
 ## 0.6.1+1
 
  - **FIX**: Update to Dart SDK 3.8.0 and preserve trailing commas ([#908](https://github.com/invertase/melos/issues/908)). ([eecfa4ea](https://github.com/invertase/melos/commit/eecfa4ea7caff55a58ad98d712213320285a0039))
