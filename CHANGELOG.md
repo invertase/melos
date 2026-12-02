@@ -15,12 +15,12 @@ Packages with breaking changes:
 
 Packages with other changes:
 
- - [`conventional_commit` - `v0.6.2+2`](#conventional_commit---v0622)
+ - [`conventional_commit` - `v1.0.0`](#conventional_commit---v100)
  - [`melos` - `v8.10.2`](#melos---v8102)
 
 ---
 
-#### `conventional_commit` - `v0.6.2+2`
+#### `conventional_commit` - `v1.0.0`
 
  - **FIX**(conventional_commit): preserve body text matching a footer ([#1126](https://github.com/invertase/melos/issues/1126)). ([c654e3a6](https://github.com/invertase/melos/commit/c654e3a6d58175ce04c9fa72fef1c117623e53e4))
 
