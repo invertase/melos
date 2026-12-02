@@ -106,6 +106,28 @@ Future<void> runPubGet(String workspacePath) async {
 
 const _runPubGet = runPubGet;
 
+/// Melos can depend on a `conventional_commit` version that is not published
+/// yet, for example in a release pull request, so tests resolve it locally.
+String get localConventionalCommitPath =>
+    p.join(p.dirname(Directory.current.path), 'conventional_commit');
+
+/// A `pubspec_overrides.yaml` replaces the `dependency_overrides` of the
+/// workspace's `pubspec.yaml`, so it has to repeat the local
+/// `conventional_commit` override.
+void writeLocalPubspecOverrides(
+  Directory workspaceDir, {
+  String extraOverrides = '',
+}) {
+  writeTextFile(
+    pubspecOverridesPathForDirectory(workspaceDir.path),
+    '''
+dependency_overrides:
+  conventional_commit:
+    path: ${jsonEncode(localConventionalCommitPath)}
+$extraOverrides''',
+  );
+}
+
 typedef TestWorkspaceConfigBuilder = MelosWorkspaceConfig Function(String path);
 
 MelosWorkspaceConfig _defaultWorkspaceConfigBuilder(String path) =>
@@ -148,6 +170,9 @@ Future<Directory> createTemporaryWorkspace({
       ],
       devDependencies: {
         'melos': PathDependency(Directory.current.path),
+      },
+      dependencyOverrides: {
+        'conventional_commit': PathDependency(localConventionalCommitPath),
       },
     ),
     path: workspacePath,

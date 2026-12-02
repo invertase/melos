@@ -440,6 +440,8 @@ Generating IntelliJ IDE files...
           ),
         );
 
+        writeLocalPubspecOverrides(workspaceDir);
+
         final logger = TestLogger();
         final config = await MelosWorkspaceConfig.fromWorkspaceRoot(
           workspaceDir,
@@ -523,17 +525,16 @@ Generating IntelliJ IDE files...
         );
 
         // Pre-existing pubspec_overrides.yaml with a user-defined override.
-        final overridesPath = pubspecOverridesPathForDirectory(
-          workspaceDir.path,
-        );
-        writeTextFile(
-          overridesPath,
-          '''
-dependency_overrides:
+        writeLocalPubspecOverrides(
+          workspaceDir,
+          extraOverrides: '''
   meta:
     hosted: https://pub.dev
     version: ^1.0.0
 ''',
+        );
+        final overridesPath = pubspecOverridesPathForDirectory(
+          workspaceDir.path,
         );
 
         final logger = TestLogger();
@@ -608,6 +609,8 @@ dependency_overrides:
             },
           ),
         );
+
+        writeLocalPubspecOverrides(workspaceDir);
 
         final logger = TestLogger();
         final config = await MelosWorkspaceConfig.fromWorkspaceRoot(
