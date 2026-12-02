@@ -1,3 +1,12 @@
+## 8.10.2
+
+ - **FIX**: suggest dart install for updates when installed with dart install ([#1131](https://github.com/invertase/melos/issues/1131)). ([9ad85897](https://github.com/invertase/melos/commit/9ad85897c23302b6b4f747f41e7ec6bc41490b32))
+ - **FIX**(intellij): embed IDE templates to support standalone executables ([#1129](https://github.com/invertase/melos/issues/1129)). ([5b265239](https://github.com/invertase/melos/commit/5b2652391227c156523123237a8d1caf79e4dd94))
+ - **FIX**(exec): set MELOS_PARENT_PACKAGE_* for example packages ([#1123](https://github.com/invertase/melos/issues/1123)). ([d11594c9](https://github.com/invertase/melos/commit/d11594c9c6fdf08bc9891abedb12b0453ad35832))
+ - **DOCS**: fix drift found after the docs refresh ([#1122](https://github.com/invertase/melos/issues/1122)). ([bc76a6a6](https://github.com/invertase/melos/commit/bc76a6a6f11f683723c5fdeb485e101934b9db37))
+ - **DOCS**: point the melos package README at the root contributing guide ([#1120](https://github.com/invertase/melos/issues/1120)). ([81e31c1c](https://github.com/invertase/melos/commit/81e31c1ce1bf6cb263ce3ed645fcbbd9282597cd))
+ - **DOCS**: refresh Melos docs ([#1119](https://github.com/invertase/melos/issues/1119)). ([76235978](https://github.com/invertase/melos/commit/76235978fbbbf71edc6d17913ee5a4c75d9e9601))
+
 ## 8.10.1
 
  - **FIX**(version): retain and increment build numbers in continuing prereleases ([#1117](https://github.com/invertase/melos/issues/1117)). ([1e23faf5](https://github.com/invertase/melos/commit/1e23faf519beb9e030c177a6eac1d698797af972))
