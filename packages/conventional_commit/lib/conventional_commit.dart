@@ -1,7 +1,7 @@
 final _mergeCommitPrefixRegex = RegExp('^Merged? (.*?:)?');
 
 final _conventionalCommitHeaderRegex = RegExp(
-  r'(?<type>[a-zA-Z0-9_]+)(\((?<scope>[a-zA-Z0-9\-_,\s\*]+)\))?(?<breaking>!)?: ?(?<description>.+)',
+  r'^(?<type>[a-zA-Z0-9_]+)(\((?<scope>[a-zA-Z0-9\-_,\s\*]+)\))?(?<breaking>!)?: ?(?<description>.+)',
 );
 
 final _breakingChangeRegex = RegExp(
@@ -53,7 +53,9 @@ class ConventionalCommit {
     final mergeCommitPrefixMatch = _mergeCommitPrefixRegex.firstMatch(header);
     final isMergeCommit = mergeCommitPrefixMatch != null;
     final headerMatch = _conventionalCommitHeaderRegex.firstMatch(
-      isMergeCommit ? header.substring(mergeCommitPrefixMatch.end) : header,
+      isMergeCommit
+          ? header.substring(mergeCommitPrefixMatch.end).trimLeft()
+          : header,
     );
 
     if (headerMatch == null) {
