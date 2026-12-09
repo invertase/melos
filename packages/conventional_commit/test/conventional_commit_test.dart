@@ -52,8 +52,6 @@ void main() {
       expect(ConventionalCommit.tryParse(': new feature'), isNull);
       expect(ConventionalCommit.tryParse(' (): new feature'), isNull);
       expect(ConventionalCommit.tryParse('feat()'), isNull);
-      // A conventional commit type must start the header; text in the middle
-      // of a free-form message must not be parsed as one.
       expect(ConventionalCommit.tryParse('Not a fix: just a note'), isNull);
       expect(ConventionalCommit.tryParse('Revert "feat: add thing"'), isNull);
     });
