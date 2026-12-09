@@ -52,6 +52,8 @@ void main() {
       expect(ConventionalCommit.tryParse(': new feature'), isNull);
       expect(ConventionalCommit.tryParse(' (): new feature'), isNull);
       expect(ConventionalCommit.tryParse('feat()'), isNull);
+      expect(ConventionalCommit.tryParse('Not a fix: just a note'), isNull);
+      expect(ConventionalCommit.tryParse('Revert "feat: add thing"'), isNull);
     });
 
     test(

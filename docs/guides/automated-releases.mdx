@@ -78,10 +78,11 @@ commit:
 2. A feature triggers a `minor` version bump.
 3. All other changes trigger a `patch` version bump.
 
-Melos supports prefixes (like `Merge ...` and `Merged ...` for example) before
-the conventional commit type. Prefix support helps when collaborative version
-control systems add these non-configurable prefixes as they merge pull
-requests.
+Melos supports a `Merge ...:` or `Merged ...:` prefix before the conventional
+commit type. Prefix support helps when collaborative version control systems add
+these non-configurable prefixes as they merge pull requests. No other prefixes
+are supported, so otherwise the conventional commit type must start the commit
+header.
 
 #### Versions below 1.0.0
 
