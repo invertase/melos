@@ -269,6 +269,7 @@ T promptChoice<T>(
   T? defaultsTo,
   T? defaultsToWithoutPrompt,
   String prompt = 'Enter your choice',
+  bool interactive = true,
   bool requirePrompt = false,
 }) {
   return _promptWithTerminal(
@@ -277,6 +278,7 @@ T promptChoice<T>(
       options,
       defaultsTo: defaultsTo,
       prompt: prompt,
+      interactive: interactive,
     ),
     message: message,
     defaultsTo: defaultsTo,
