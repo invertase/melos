@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-13
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`conventional_commit` - `v1.0.1`](#conventional_commit---v101)
+ - [`melos` - `v8.11.0`](#melos---v8110)
+
+---
+
+#### `conventional_commit` - `v1.0.1`
+
+ - **FIX**(conventional_commit): anchor header regex so free-form messages aren't parsed as conventional commits ([#1134](https://github.com/invertase/melos/issues/1134)). ([2462acfb](https://github.com/invertase/melos/commit/2462acfb754b9060d8e8c835a0cd7cd7d74b93f2))
+
+#### `melos` - `v8.11.0`
+
+ - **REFACTOR**: remove mockito, mustache_template, graphs, pub_updater, platform and prompts dependencies ([#1137](https://github.com/invertase/melos/issues/1137)). ([5431742a](https://github.com/invertase/melos/commit/5431742a25b91b2c46bc27e00c7d9869f5d4545c))
+ - **REFACTOR**: replace cli_util with built-in logger and config dir lookup ([#1135](https://github.com/invertase/melos/issues/1135)). ([c69277ed](https://github.com/invertase/melos/commit/c69277edaf51addc389dbda1ffcbd5cfe7fc1345))
+ - **FEAT**: add arrow-key mode to menu prompts ([#1138](https://github.com/invertase/melos/issues/1138)). ([7bb46a88](https://github.com/invertase/melos/commit/7bb46a88de70326df31e6760fc1995a7cdb2f570))
+
+
 ## 2026-12-02
 
 ### Changes
