@@ -1,6 +1,11 @@
 import 'dart:io';
 
+import 'dart:math';
+
 import 'package:ansi_styles/ansi_styles.dart';
+import 'package:meta/meta.dart';
+
+import 'platform.dart';
 
 /// Moves the cursor up one line and clears it.
 void _clearPreviousLine() {
@@ -81,15 +86,22 @@ bool askYesNo(String message, {bool defaultsTo = false}) {
   return result.startsWith('y');
 }
 
-/// Displays a numbered list of [options] and returns the one chosen by the
-/// user, either by number or by its exact `toString()` value.
+/// Lets the user pick one of [options] and returns it.
 ///
-/// If [defaultsTo] is given, it is returned when the user enters an empty line.
+/// If [interactive] is `true` and the terminal supports it, the user moves
+/// through the options with the arrow keys (or `j`/`k`, or a digit to jump to
+/// that option) and confirms with enter. The selection starts at [defaultsTo],
+/// or at the first option.
+///
+/// Otherwise a numbered list is shown and the user types either the number or
+/// the exact `toString()` value of an option. If [defaultsTo] is given, it is
+/// returned when the user enters an empty line.
 T askChoice<T>(
   String message,
   Iterable<T> options, {
   T? defaultsTo,
   String prompt = 'Enter your choice',
+  bool interactive = true,
 }) {
   final optionList = options.toList();
   if (optionList.isEmpty) {
@@ -103,6 +115,15 @@ T askChoice<T>(
     );
   }
   final names = optionList.map((option) => option.toString()).toList();
+
+  if (interactive && _supportsArrowKeys) {
+    final index = _askChoiceWithArrowKeys(
+      message,
+      names,
+      initialIndex: defaultsTo == null ? 0 : optionList.indexOf(defaultsTo),
+    );
+    return optionList[index];
+  }
 
   final buffer = StringBuffer()
     ..writeln('$message:')
@@ -129,4 +150,175 @@ T askChoice<T>(
   final index = int.tryParse(line);
   if (index != null) return optionList[index - 1];
   return optionList[names.indexOf(line)];
+}
+
+/// Whether the terminal can be driven for [askChoice]'s arrow-key mode.
+///
+/// Windows consoles don't reliably deliver arrow keys as escape sequences in
+/// non-line mode, so they use the numbered list instead.
+bool get _supportsArrowKeys =>
+    !ansiStylesDisabled &&
+    !currentPlatform.isWindows &&
+    stdin.hasTerminal &&
+    stdout.hasTerminal;
+
+const _esc = 0x1B;
+
+/// A key press that is relevant to [askChoice]'s arrow-key mode.
+sealed class _Key {
+  const _Key();
+}
+
+class _Up extends _Key {
+  const _Up();
+}
+
+class _Down extends _Key {
+  const _Down();
+}
+
+class _Enter extends _Key {
+  const _Enter();
+}
+
+class _Digit extends _Key {
+  const _Digit(this.value);
+
+  final int value;
+}
+
+class _Other extends _Key {
+  const _Other();
+}
+
+/// Reads a single key press from stdin, which must not be in line mode.
+_Key _readKey() {
+  int read() {
+    final byte = stdin.readByteSync();
+    if (byte == -1) {
+      throw const StdinException('Reached end of input while prompting.');
+    }
+    return byte;
+  }
+
+  final byte = read();
+  switch (byte) {
+    case _esc:
+      // Arrow keys are sent as `ESC [ A` or, in application cursor mode,
+      // `ESC O A`.
+      final next = read();
+      if (next != 0x5B && next != 0x4F) return const _Other();
+      return switch (read()) {
+        0x41 => const _Up(),
+        0x42 => const _Down(),
+        _ => const _Other(),
+      };
+    case 0x0A || 0x0D:
+      return const _Enter();
+    case 0x6B: // k
+      return const _Up();
+    case 0x6A: // j
+      return const _Down();
+    case >= 0x31 && <= 0x39: // 1-9
+      return _Digit(byte - 0x30);
+    default:
+      return const _Other();
+  }
+}
+
+/// Returns the index of the option the user picked with the arrow keys.
+int _askChoiceWithArrowKeys(
+  String message,
+  List<String> names, {
+  required int initialIndex,
+}) {
+  // Throws a [StdinException] in environments where terminal operations fail,
+  // which lets callers fall back to non-interactive defaults (see [askLine]).
+  final oldEchoMode = stdin.echoMode;
+  final oldLineMode = stdin.lineMode;
+
+  stdout.writeln(
+    '${AnsiStyles.cyan('?')} ${AnsiStyles.gray.bold(message)} '
+    '${AnsiStyles.gray('(use arrow keys, enter to select)')}',
+  );
+
+  var index = initialIndex;
+  var renderedLines = 0;
+
+  void render() {
+    // Move back to the start of the previously rendered options and clear
+    // everything below the cursor before drawing them again.
+    if (renderedLines > 0) stdout.write('\x1B[${renderedLines}A\r');
+    stdout.write('\x1B[0J');
+    final rendered = renderChoices(names, index);
+    stdout.write(rendered);
+    renderedLines = terminalLineCount(rendered, stdout.terminalColumns);
+  }
+
+  try {
+    stdin
+      ..echoMode = false
+      ..lineMode = false;
+
+    while (true) {
+      render();
+      switch (_readKey()) {
+        case _Up():
+          index = (index - 1) % names.length;
+        case _Down():
+          index = (index + 1) % names.length;
+        case _Digit(:final value) when value <= names.length:
+          index = value - 1;
+        case _Enter():
+          // Replace the header and the options with a summary line.
+          stdout
+            ..write('\x1B[${renderedLines + 1}A\r\x1B[0J')
+            ..writeln(
+              '${AnsiStyles.green('✔')} ${AnsiStyles.gray.bold(message)} '
+              '${AnsiStyles.white('‥')} '
+              '${AnsiStyles.gray(names[index].split('\n').first)}',
+            );
+          return index;
+        case _Digit() || _Other():
+          break;
+      }
+    }
+  } finally {
+    stdin
+      ..lineMode = oldLineMode
+      ..echoMode = oldEchoMode;
+  }
+}
+
+/// Renders [names] as the option list of [askChoice]'s arrow-key mode, with
+/// the option at [selectedIndex] highlighted.
+///
+/// Options whose name spans several lines have their following lines
+/// indented to line up with the first.
+@visibleForTesting
+String renderChoices(List<String> names, int selectedIndex) {
+  final buffer = StringBuffer();
+  for (var i = 0; i < names.length; i++) {
+    final selected = i == selectedIndex;
+    final marker = selected ? AnsiStyles.cyan('❯') : ' ';
+    final name = names[i].split('\n').join('\n  ');
+    buffer.writeln('$marker ${selected ? AnsiStyles.cyan(name) : name}');
+  }
+  return buffer.toString();
+}
+
+final _ansiEscape = RegExp('\x1B\\[[0-9;]*[A-Za-z]');
+
+/// The number of terminal rows that [text] takes up when written to a
+/// terminal that is [columns] wide, taking line wrapping into account.
+///
+/// A trailing newline doesn't start a new row.
+@visibleForTesting
+int terminalLineCount(String text, int columns) {
+  final lines = text.split('\n');
+  if (lines.last.isEmpty) lines.removeLast();
+  return lines.fold(0, (total, line) {
+    final width = line.replaceAll(_ansiEscape, '').runes.length;
+    return total + max(1, (width / max(1, columns)).ceil());
+  });
 }
