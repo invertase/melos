@@ -1,8 +1,8 @@
-import 'package:cli_util/cli_logging.dart';
 import 'package:collection/collection.dart' hide stronglyConnectedComponents;
 import 'package:graphs/graphs.dart';
 
 import '../package.dart';
+import 'logger.dart';
 
 /// Sorts [packages] in topological order so they can be published without
 /// errors.

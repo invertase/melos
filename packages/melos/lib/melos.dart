@@ -32,6 +32,8 @@ export 'src/common/changelog.dart'
 export 'src/common/exception.dart' show CancelledException, MelosException;
 export 'src/common/io.dart' show IOException;
 export 'src/common/list_output_kind.dart' show ListOutputKind;
+export 'src/common/logger.dart'
+    show Logger, Progress, StandardLogger, VerboseLogger;
 export 'src/common/pub_config.dart' show PubClientConfig;
 export 'src/common/validation.dart' show MelosConfigException;
 export 'src/common/versioning.dart' show ManualVersionChange, SemverReleaseType;

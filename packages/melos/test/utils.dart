@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cli_util/cli_logging.dart';
 import 'package:glob/glob.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
@@ -65,11 +64,6 @@ class TestLogger extends StandardLogger {
   @override
   void write(String message) {
     _buffer.write(message);
-  }
-
-  @override
-  void writeCharCode(int charCode) {
-    throw UnimplementedError();
   }
 }
 

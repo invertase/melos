@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:ansi_styles/ansi_styles.dart';
-import 'package:cli_util/cli_logging.dart';
 
+import 'common/logger.dart';
 import 'common/utils.dart';
 
 final commandColor = AnsiStyles.yellow;
@@ -397,9 +397,6 @@ mixin _DelegateLogger implements Logger {
   Logger get _logger;
 
   @override
-  Ansi get ansi => _logger.ansi;
-
-  @override
   bool get isVerbose => _logger.isVerbose;
 
   @override
@@ -413,13 +410,6 @@ mixin _DelegateLogger implements Logger {
 
   @override
   void write(String message) => _logger.write(message);
-
-  @override
-  void writeCharCode(int charCode) => _logger.writeCharCode(charCode);
-
-  @override
-  // ignore: deprecated_member_use
-  void flush() => _logger.flush();
 }
 
 extension ToMelosLoggerExtension on Logger {
