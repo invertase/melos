@@ -1,3 +1,7 @@
+## 1.0.1
+
+ - **FIX**(conventional_commit): anchor header regex so free-form messages aren't parsed as conventional commits ([#1134](https://github.com/invertase/melos/issues/1134)). ([2462acfb](https://github.com/invertase/melos/commit/2462acfb754b9060d8e8c835a0cd7cd7d74b93f2))
+
 ## 1.0.0
 
  - **FIX**(conventional_commit): preserve body text matching a footer ([#1126](https://github.com/invertase/melos/issues/1126)). ([c654e3a6](https://github.com/invertase/melos/commit/c654e3a6d58175ce04c9fa72fef1c117623e53e4))
