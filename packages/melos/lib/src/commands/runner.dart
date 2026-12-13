@@ -5,7 +5,6 @@ import 'dart:math';
 
 import 'package:ansi_styles/ansi_styles.dart';
 import 'package:async/async.dart';
-import 'package:cli_util/cli_logging.dart';
 import 'package:collection/collection.dart';
 import 'package:file/local.dart';
 import 'package:glob/glob.dart';
@@ -35,6 +34,7 @@ import '../common/glob.dart';
 import '../common/intellij_project.dart';
 import '../common/io.dart';
 import '../common/list_output_kind.dart';
+import '../common/logger.dart';
 import '../common/pending_package_update.dart';
 import '../common/persistent_shell.dart';
 import '../common/platform.dart';

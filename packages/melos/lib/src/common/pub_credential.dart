@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cli_util/cli_util.dart';
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 
 import 'io.dart';
+import 'platform.dart';
 import 'pub_hosted.dart';
 
 const _pubTokenFileName = 'pub-tokens.json';
@@ -17,11 +17,43 @@ PubCredentialStore internalPubCredentialStore =
 
 PubCredentialStore get pubCredentialStore => internalPubCredentialStore;
 
+/// The directory in which the Dart SDK, and thereby pub, stores its
+/// configuration, or `null` if the environment variable it is derived from is
+/// unset.
+///
+/// - Windows: `%APPDATA%\\dart`
+/// - macOS: `$HOME/Library/Application Support/dart`
+/// - Linux and others: `$XDG_CONFIG_HOME/dart`, falling back to
+///   `$HOME/.config/dart`
+@visibleForTesting
+String? dartConfigDir() {
+  final environment = currentPlatform.environment;
+  final String? baseDir;
+  if (currentPlatform.isWindows) {
+    baseDir = environment['APPDATA'];
+  } else if (currentPlatform.isMacOS) {
+    final home = environment['HOME'];
+    baseDir = home == null
+        ? null
+        : path.join(home, 'Library', 'Application Support');
+  } else {
+    final home = environment['HOME'];
+    baseDir =
+        environment['XDG_CONFIG_HOME'] ??
+        (home == null ? null : path.join(home, '.config'));
+  }
+  return baseDir == null ? null : path.join(baseDir, 'dart');
+}
+
 class PubCredentialStore {
   PubCredentialStore(this.credentials);
 
   factory PubCredentialStore.fromConfigFile({String? configDir}) {
-    configDir ??= BaseDirectories('dart').configHome;
+    configDir ??= dartConfigDir();
+    if (configDir == null) {
+      return PubCredentialStore([]);
+    }
+
     final tokenFilePath = path.join(configDir, _pubTokenFileName);
 
     if (!fileExists(tokenFilePath)) {
