@@ -4,7 +4,6 @@ import 'package:melos/src/common/environment_variable_key.dart';
 import 'package:melos/src/common/intellij_project.dart';
 import 'package:melos/src/common/io.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart' show FakePlatform;
 import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:test/test.dart';
 import 'package:xml/xml.dart';

@@ -6,7 +6,6 @@ import 'package:melos/src/common/io.dart';
 import 'package:melos/src/common/utils.dart';
 import 'package:melos/src/logging.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart' show FakePlatform;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:test/test.dart';
 

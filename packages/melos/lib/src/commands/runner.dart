@@ -9,7 +9,6 @@ import 'package:collection/collection.dart';
 import 'package:file/local.dart';
 import 'package:glob/glob.dart';
 import 'package:meta/meta.dart';
-import 'package:mustache_template/mustache.dart';
 import 'package:path/path.dart' as p;
 import 'package:pool/pool.dart';
 import 'package:pub_semver/pub_semver.dart';

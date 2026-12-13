@@ -6,7 +6,6 @@ import 'package:melos/src/common/environment_variable_key.dart';
 import 'package:melos/src/common/io.dart';
 import 'package:melos/src/sdk_launcher.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart' show FakePlatform;
 import 'package:test/test.dart';
 
 import 'mock_env.dart';

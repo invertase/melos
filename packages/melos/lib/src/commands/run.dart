@@ -284,7 +284,6 @@ mixin _RunMixin on _Melos {
     final selectedScript = promptChoice(
       AnsiStyles.white('Select a script to run in this workspace'),
       scriptChoices,
-      interactive: false,
       requirePrompt: true,
     );
 
@@ -366,7 +365,6 @@ mixin _RunMixin on _Melos {
             AnsiStyles.gray(''),
           ].join(),
           choices,
-          interactive: false,
           defaultsTo: choices[0],
         );
       }

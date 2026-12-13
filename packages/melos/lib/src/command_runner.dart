@@ -5,7 +5,6 @@ import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
 import 'package:cli_launcher/cli_launcher.dart';
 import 'package:pub_semver/pub_semver.dart';
-import 'package:pub_updater/pub_updater.dart';
 
 import '../version.g.dart';
 import 'command_runner/analyze.dart';
@@ -161,13 +160,23 @@ FutureOr<void> melosEntryPoint(
           defaultsToWithoutPrompt: false,
         );
         if (shouldUpdate) {
-          await PubUpdater().update(
-            packageName: packageName,
-            versionConstraint: latestVersion.toString(),
-          );
-          logger.log(
-            '$packageName has been updated to version $latestVersion.',
-          );
+          final result = await Process.run('dart', [
+            'pub',
+            'global',
+            'activate',
+            packageName,
+            latestVersion.toString(),
+          ]);
+          if (result.exitCode == 0) {
+            logger.log(
+              '$packageName has been updated to version $latestVersion.',
+            );
+          } else {
+            logger.error(
+              'Failed to update $packageName to version $latestVersion:\n'
+              '${result.stderr}',
+            );
+          }
         }
       } else {
         logger.log(
