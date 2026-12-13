@@ -1,6 +1,5 @@
 import 'package:melos/src/common/pub_credential.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart';
 import 'package:test/test.dart';
 
 import '../mock_env.dart';

@@ -6,7 +6,6 @@ import 'package:ansi_styles/ansi_styles.dart';
 import 'package:args/args.dart';
 import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
-import 'package:prompts/prompts.dart' as prompts;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:yaml/yaml.dart';
 
@@ -16,6 +15,7 @@ import 'environment_variable_key.dart';
 import 'exception.dart';
 import 'platform.dart';
 import 'process_output_cancel_token.dart';
+import 'prompts.dart';
 
 const globalOptionVerbose = 'verbose';
 const globalOptionQuiet = 'quiet';
@@ -240,7 +240,7 @@ String promptInput(
   bool requirePrompt = false,
 }) {
   return _promptWithTerminal(
-    () => prompts.get(message, defaultsTo: defaultsTo),
+    () => askLine(message, defaultsTo: defaultsTo),
     message: message,
     defaultsTo: defaultsTo,
     defaultsToWithoutPrompt: defaultsToWithoutPrompt,
@@ -255,7 +255,7 @@ bool promptBool({
   bool requirePrompt = false,
 }) {
   return _promptWithTerminal(
-    () => prompts.getBool(message, defaultsTo: defaultsTo),
+    () => askYesNo(message, defaultsTo: defaultsTo),
     message: message,
     defaultsTo: defaultsTo,
     defaultsToWithoutPrompt: defaultsToWithoutPrompt,
@@ -269,17 +269,15 @@ T promptChoice<T>(
   T? defaultsTo,
   T? defaultsToWithoutPrompt,
   String prompt = 'Enter your choice',
-  bool interactive = true,
   bool requirePrompt = false,
 }) {
   return _promptWithTerminal(
-    () => prompts.choose(
+    () => askChoice(
       message,
       options,
       defaultsTo: defaultsTo,
       prompt: prompt,
-      interactive: interactive,
-    )!,
+    ),
     message: message,
     defaultsTo: defaultsTo,
     defaultsToWithoutPrompt: defaultsToWithoutPrompt,
