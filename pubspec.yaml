@@ -46,8 +46,6 @@ melos:
         yaml_edit: ^2.2.2
       dev_dependencies:
         test: any
-        path: ^1.9.0
-        yaml: ^3.1.3
     version:
       # Generate commit links in package changelogs.
       linkToCommits: true
