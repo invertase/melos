@@ -5,7 +5,7 @@ final _conventionalCommitHeaderRegex = RegExp(
 );
 
 final _breakingChangeRegex = RegExp(
-  r'^BREAKING(\sCHANGE)?:\s(?<description>.*$)',
+  r'^BREAKING( CHANGE)?: (?<description>.*$)',
   multiLine: true,
 );
 
@@ -78,41 +78,33 @@ class ConventionalCommit {
         .toList();
     final description = headerMatch.namedGroup('description')!.trim();
 
-    final isBreakingChange =
-        headerMatch.namedGroup('breaking') != null ||
-        commitMessage.contains('BREAKING: ') ||
-        commitMessage.contains('BREAKING CHANGE: ');
-
-    String? breakingChangeDescription;
-    if (isBreakingChange) {
-      // If included as a footer, a breaking change MUST consist of the
-      // uppercase text BREAKING CHANGE, followed by a colon, space, and
-      // description, e.g., BREAKING CHANGE: environment variables now take
-      // precedence over config files.
-      if (commitMessage.contains('BREAKING: ') ||
-          commitMessage.contains('BREAKING CHANGE: ')) {
-        final breakingChangeMatch = _breakingChangeRegex.firstMatch(
-          commitMessage,
-        );
-        if (breakingChangeMatch == null) {
-          breakingChangeDescription = description;
-        } else {
-          breakingChangeDescription =
-              (breakingChangeMatch.namedGroup('description') ?? description)
-                  .trim();
-        }
-      } else {
-        // BREAKING CHANGE: MAY be omitted from the footer section, and the
-        // commit description SHALL be used to describe the breaking change.
-        breakingChangeDescription = description;
-      }
-    }
-
     final commitWithoutHeader = commitMessage
         .split('\n')
         .skip(1)
         .toList()
         .join('\n');
+
+    // If included as a footer, a breaking change MUST consist of the
+    // uppercase text BREAKING CHANGE, followed by a colon, space, and
+    // description, e.g., BREAKING CHANGE: environment variables now take
+    // precedence over config files. The same text in the header or in the
+    // middle of a body line is not a footer.
+    final breakingChangeMatch = _breakingChangeRegex.firstMatch(
+      commitWithoutHeader,
+    );
+    final isBreakingChange =
+        headerMatch.namedGroup('breaking') != null ||
+        breakingChangeMatch != null;
+
+    String? breakingChangeDescription;
+    if (breakingChangeMatch != null) {
+      breakingChangeDescription =
+          (breakingChangeMatch.namedGroup('description') ?? description).trim();
+    } else if (isBreakingChange) {
+      // BREAKING CHANGE: MAY be omitted from the footer section, and the
+      // commit description SHALL be used to describe the breaking change.
+      breakingChangeDescription = description;
+    }
 
     var footers = _footerRegex
         .allMatches(commitWithoutHeader)
