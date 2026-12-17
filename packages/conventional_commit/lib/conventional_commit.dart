@@ -84,11 +84,6 @@ class ConventionalCommit {
         .toList()
         .join('\n');
 
-    // If included as a footer, a breaking change MUST consist of the
-    // uppercase text BREAKING CHANGE, followed by a colon, space, and
-    // description, e.g., BREAKING CHANGE: environment variables now take
-    // precedence over config files. The same text in the header or in the
-    // middle of a body line is not a footer.
     final breakingChangeMatch = _breakingChangeRegex.firstMatch(
       commitWithoutHeader,
     );
@@ -101,8 +96,6 @@ class ConventionalCommit {
       breakingChangeDescription =
           (breakingChangeMatch.namedGroup('description') ?? description).trim();
     } else if (isBreakingChange) {
-      // BREAKING CHANGE: MAY be omitted from the footer section, and the
-      // commit description SHALL be used to describe the breaking change.
       breakingChangeDescription = description;
     }
 
