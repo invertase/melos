@@ -1,3 +1,7 @@
+## 8.11.1
+
+ - **FIX**: remove legacy pubspec_overrides.yaml entries before launching the local Melos ([#1143](https://github.com/invertase/melos/issues/1143)). ([14c2176a](https://github.com/invertase/melos/commit/14c2176af79bd67e1679a8d621797e83af3042fc))
+
 ## 8.11.0
 
  - **REFACTOR**: remove mockito, mustache_template, graphs, pub_updater, platform and prompts dependencies ([#1137](https://github.com/invertase/melos/issues/1137)). ([5431742a](https://github.com/invertase/melos/commit/5431742a25b91b2c46bc27e00c7d9869f5d4545c))
