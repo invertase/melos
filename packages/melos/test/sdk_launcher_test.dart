@@ -166,4 +166,113 @@ void main() {
       expect(config.sdkPath, isNull);
     });
   });
+  group('cleanLegacyPubspecOverrides', () {
+    const legacyOverrides = '''
+# melos_managed_dependency_overrides: b
+dependency_overrides:
+  b:
+    path: ../b
+''';
+
+    /// Creates a workspace with the packages `a` and `b`, where `a` has a
+    /// `pubspec_overrides.yaml` with [overrides].
+    Future<Directory> createWorkspaceWithOverrides(String overrides) async {
+      final workspace = await createTemporaryWorkspace(
+        workspacePackages: ['a', 'b'],
+        configBuilder: (path) => MelosWorkspaceConfig(
+          path: path,
+          name: 'test_workspace',
+          packages: const [],
+        ),
+      );
+      for (final name in ['a', 'b']) {
+        ensureDir(p.join(workspace.path, 'packages', name));
+        writeTextFile(
+          p.join(workspace.path, 'packages', name, 'pubspec.yaml'),
+          'name: $name\nresolution: workspace\n',
+        );
+      }
+      writeTextFile(overridesPath(workspace), overrides);
+      return workspace;
+    }
+
+    test('deletes files with only melos-managed overrides', () async {
+      final workspace = await createWorkspaceWithOverrides(legacyOverrides);
+
+      expect(
+        cleanLegacyPubspecOverrides(workspace),
+        [overridesPath(workspace)],
+      );
+      expect(fileExists(overridesPath(workspace)), isFalse);
+    });
+
+    test('preserves user-defined overrides', () async {
+      final workspace = await createWorkspaceWithOverrides(
+        '$legacyOverrides  other:\n    path: ../../other\n',
+      );
+
+      expect(
+        cleanLegacyPubspecOverrides(workspace),
+        [overridesPath(workspace)],
+      );
+      final contents = readTextFile(overridesPath(workspace));
+      expect(contents, contains('other:'));
+      expect(contents, isNot(contains('b:')));
+      expect(contents, isNot(contains('melos_managed_dependency_overrides')));
+    });
+
+    test('leaves files without melos-managed overrides alone', () async {
+      const overrides = 'dependency_overrides:\n  other:\n    path: ../o\n';
+      final workspace = await createWorkspaceWithOverrides(overrides);
+
+      expect(cleanLegacyPubspecOverrides(workspace), isEmpty);
+      expect(readTextFile(overridesPath(workspace)), overrides);
+    });
+
+    test('resolves glob workspace entries', () async {
+      final workspace = await createWorkspaceWithOverrides(legacyOverrides);
+      writeTextFile(
+        p.join(workspace.path, 'pubspec.yaml'),
+        'name: workspace\nworkspace:\n  - packages/*\n',
+      );
+
+      expect(
+        cleanLegacyPubspecOverrides(workspace),
+        [overridesPath(workspace)],
+      );
+    });
+
+    test('runs before the local launch of clean and bootstrap', () async {
+      for (final command in ['clean', 'bootstrap', 'bs']) {
+        final workspace = await createWorkspaceWithOverrides(legacyOverrides);
+
+        await resolveLocalLaunchConfig(
+          ['--verbose', command],
+          launchContextFor(workspace),
+        );
+
+        expect(fileExists(overridesPath(workspace)), isFalse, reason: command);
+      }
+    });
+
+    test('does not run before the local launch of other commands', () async {
+      final workspace = await createWorkspaceWithOverrides(legacyOverrides);
+
+      await resolveLocalLaunchConfig(['list'], launchContextFor(workspace));
+
+      expect(readTextFile(overridesPath(workspace)), legacyOverrides);
+    });
+  });
 }
+
+String overridesPath(Directory workspace) =>
+    p.join(workspace.path, 'packages', 'a', 'pubspec_overrides.yaml');
+
+LaunchContext launchContextFor(Directory workspace) => LaunchContext(
+  directory: workspace,
+  localInstallation: ExecutableInstallation(
+    name: ExecutableName('melos'),
+    isSelf: false,
+    packageRoot: workspace,
+  ),
+);

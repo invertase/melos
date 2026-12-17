@@ -25,6 +25,13 @@ Melos also removes the dependency overrides that it manages from
 that you added yourself are kept, and the file is deleted if no entries are
 left.
 
+Older versions of Melos, from before pub workspaces, wrote a
+`pubspec_overrides.yaml` into each package. These files make `pub get` fail in
+a pub workspace, which would also stop the workspace's own Melos from
+launching. When you run `melos clean` or `melos bootstrap` with a globally
+installed Melos, it therefore removes these overrides from the workspace
+members before it launches the Melos version of the workspace.
+
 To remove temporary files and reinstall dependencies, run:
 
 ```bash

@@ -1,3 +1,9 @@
+## 8.11.0
+
+ - **REFACTOR**: remove mockito, mustache_template, graphs, pub_updater, platform and prompts dependencies ([#1137](https://github.com/invertase/melos/issues/1137)). ([5431742a](https://github.com/invertase/melos/commit/5431742a25b91b2c46bc27e00c7d9869f5d4545c))
+ - **REFACTOR**: replace cli_util with built-in logger and config dir lookup ([#1135](https://github.com/invertase/melos/issues/1135)). ([c69277ed](https://github.com/invertase/melos/commit/c69277edaf51addc389dbda1ffcbd5cfe7fc1345))
+ - **FEAT**: add arrow-key mode to menu prompts ([#1138](https://github.com/invertase/melos/issues/1138)). ([7bb46a88](https://github.com/invertase/melos/commit/7bb46a88de70326df31e6760fc1995a7cdb2f570))
+
 ## 8.10.2
 
  - **FIX**: suggest dart install for updates when installed with dart install ([#1131](https://github.com/invertase/melos/issues/1131)). ([9ad85897](https://github.com/invertase/melos/commit/9ad85897c23302b6b4f747f41e7ec6bc41490b32))
