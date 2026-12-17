@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-17
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`conventional_commit` - `v1.0.2`](#conventional_commit---v102)
+ - [`melos` - `v8.11.1`](#melos---v8111)
+
+---
+
+#### `conventional_commit` - `v1.0.2`
+
+ - **FIX**(conventional_commit): only treat a BREAKING CHANGE footer line as a breaking change ([#1141](https://github.com/invertase/melos/issues/1141)). ([4c4bca21](https://github.com/invertase/melos/commit/4c4bca21f2f8c1960f091fb0c15b2b257241db4f))
+
+#### `melos` - `v8.11.1`
+
+ - **FIX**: remove legacy pubspec_overrides.yaml entries before launching the local Melos ([#1143](https://github.com/invertase/melos/issues/1143)). ([14c2176a](https://github.com/invertase/melos/commit/14c2176af79bd67e1679a8d621797e83af3042fc))
+
+
 ## 2026-12-13
 
 ### Changes
