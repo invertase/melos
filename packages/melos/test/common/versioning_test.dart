@@ -133,6 +133,30 @@ void main() {
       );
     }
   });
+
+  group('incrementBuildNumber', () {
+    test('increments the build number', () {
+      expect(
+        incrementBuildNumber(Version.parse('1.0.0')).toString(),
+        '1.0.0+0',
+      );
+      expect(
+        incrementBuildNumber(Version.parse('1.0.0+2')).toString(),
+        '1.0.0+3',
+      );
+    });
+
+    test('keeps the pre-release', () {
+      expect(
+        incrementBuildNumber(Version.parse('1.0.0-dev.1')).toString(),
+        '1.0.0-dev.1+0',
+      );
+      expect(
+        incrementBuildNumber(Version.parse('1.0.0-dev.1+2')).toString(),
+        '1.0.0-dev.1+3',
+      );
+    });
+  });
 }
 
 abstract class VersioningTestCaseBase {
