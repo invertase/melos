@@ -109,9 +109,6 @@ jobs:
         run: melos test
 
   test_windows:
-    # TODO: Re-enable once subosito/flutter-action can set up Flutter on
-    # windows-latest again; it currently fails with `unzip: command not found`.
-    if: false
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
