@@ -3,6 +3,91 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-17
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`conventional_commit` - `v1.0.2`](#conventional_commit---v102)
+ - [`melos` - `v8.11.1`](#melos---v8111)
+
+---
+
+#### `conventional_commit` - `v1.0.2`
+
+ - **FIX**(conventional_commit): only treat a BREAKING CHANGE footer line as a breaking change ([#1141](https://github.com/invertase/melos/issues/1141)). ([4c4bca21](https://github.com/invertase/melos/commit/4c4bca21f2f8c1960f091fb0c15b2b257241db4f))
+
+#### `melos` - `v8.11.1`
+
+ - **FIX**: remove legacy pubspec_overrides.yaml entries before launching the local Melos ([#1143](https://github.com/invertase/melos/issues/1143)). ([14c2176a](https://github.com/invertase/melos/commit/14c2176af79bd67e1679a8d621797e83af3042fc))
+
+
+## 2026-12-13
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`conventional_commit` - `v1.0.1`](#conventional_commit---v101)
+ - [`melos` - `v8.11.0`](#melos---v8110)
+
+---
+
+#### `conventional_commit` - `v1.0.1`
+
+ - **FIX**(conventional_commit): anchor header regex so free-form messages aren't parsed as conventional commits ([#1134](https://github.com/invertase/melos/issues/1134)). ([2462acfb](https://github.com/invertase/melos/commit/2462acfb754b9060d8e8c835a0cd7cd7d74b93f2))
+
+#### `melos` - `v8.11.0`
+
+ - **REFACTOR**: remove mockito, mustache_template, graphs, pub_updater, platform and prompts dependencies ([#1137](https://github.com/invertase/melos/issues/1137)). ([5431742a](https://github.com/invertase/melos/commit/5431742a25b91b2c46bc27e00c7d9869f5d4545c))
+ - **REFACTOR**: replace cli_util with built-in logger and config dir lookup ([#1135](https://github.com/invertase/melos/issues/1135)). ([c69277ed](https://github.com/invertase/melos/commit/c69277edaf51addc389dbda1ffcbd5cfe7fc1345))
+ - **FEAT**: add arrow-key mode to menu prompts ([#1138](https://github.com/invertase/melos/issues/1138)). ([7bb46a88](https://github.com/invertase/melos/commit/7bb46a88de70326df31e6760fc1995a7cdb2f570))
+
+
+## 2026-12-02
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`conventional_commit` - `v1.0.0`](#conventional_commit---v100)
+ - [`melos` - `v8.10.2`](#melos---v8102)
+
+---
+
+#### `conventional_commit` - `v1.0.0`
+
+ - **FIX**(conventional_commit): preserve body text matching a footer ([#1126](https://github.com/invertase/melos/issues/1126)). ([c654e3a6](https://github.com/invertase/melos/commit/c654e3a6d58175ce04c9fa72fef1c117623e53e4))
+
+#### `melos` - `v8.10.2`
+
+ - **FIX**: suggest dart install for updates when installed with dart install ([#1131](https://github.com/invertase/melos/issues/1131)). ([9ad85897](https://github.com/invertase/melos/commit/9ad85897c23302b6b4f747f41e7ec6bc41490b32))
+ - **FIX**(intellij): embed IDE templates to support standalone executables ([#1129](https://github.com/invertase/melos/issues/1129)). ([5b265239](https://github.com/invertase/melos/commit/5b2652391227c156523123237a8d1caf79e4dd94))
+ - **FIX**(exec): set MELOS_PARENT_PACKAGE_* for example packages ([#1123](https://github.com/invertase/melos/issues/1123)). ([d11594c9](https://github.com/invertase/melos/commit/d11594c9c6fdf08bc9891abedb12b0453ad35832))
+ - **DOCS**: fix drift found after the docs refresh ([#1122](https://github.com/invertase/melos/issues/1122)). ([bc76a6a6](https://github.com/invertase/melos/commit/bc76a6a6f11f683723c5fdeb485e101934b9db37))
+ - **DOCS**: point the melos package README at the root contributing guide ([#1120](https://github.com/invertase/melos/issues/1120)). ([81e31c1c](https://github.com/invertase/melos/commit/81e31c1ce1bf6cb263ce3ed645fcbbd9282597cd))
+ - **DOCS**: refresh Melos docs ([#1119](https://github.com/invertase/melos/issues/1119)). ([76235978](https://github.com/invertase/melos/commit/76235978fbbbf71edc6d17913ee5a4c75d9e9601))
+
+
 ## 2026-11-06
 
 ### Changes

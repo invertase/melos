@@ -252,7 +252,7 @@ mixin _BootstrapMixin on _CleanMixin {
         ),
     };
 
-    final updatedContent = _mergeMelosPubspecOverrides(
+    final updatedContent = mergeMelosPubspecOverrides(
       melosDependencyOverrides,
       originalContent,
     );

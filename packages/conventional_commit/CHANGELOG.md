@@ -1,3 +1,15 @@
+## 1.0.2
+
+ - **FIX**(conventional_commit): only treat a BREAKING CHANGE footer line as a breaking change ([#1141](https://github.com/invertase/melos/issues/1141)). ([4c4bca21](https://github.com/invertase/melos/commit/4c4bca21f2f8c1960f091fb0c15b2b257241db4f))
+
+## 1.0.1
+
+ - **FIX**(conventional_commit): anchor header regex so free-form messages aren't parsed as conventional commits ([#1134](https://github.com/invertase/melos/issues/1134)). ([2462acfb](https://github.com/invertase/melos/commit/2462acfb754b9060d8e8c835a0cd7cd7d74b93f2))
+
+## 1.0.0
+
+ - **FIX**(conventional_commit): preserve body text matching a footer ([#1126](https://github.com/invertase/melos/issues/1126)). ([c654e3a6](https://github.com/invertase/melos/commit/c654e3a6d58175ce04c9fa72fef1c117623e53e4))
+
 ## 0.6.1+1
 
  - **FIX**: Update to Dart SDK 3.8.0 and preserve trailing commas ([#908](https://github.com/invertase/melos/issues/908)). ([eecfa4ea](https://github.com/invertase/melos/commit/eecfa4ea7caff55a58ad98d712213320285a0039))

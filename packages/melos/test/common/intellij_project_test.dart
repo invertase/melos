@@ -4,7 +4,6 @@ import 'package:melos/src/common/environment_variable_key.dart';
 import 'package:melos/src/common/intellij_project.dart';
 import 'package:melos/src/common/io.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart' show FakePlatform;
 import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:test/test.dart';
 import 'package:xml/xml.dart';
@@ -38,6 +37,55 @@ void main() {
       expect(modulesXml, contains(r'file://$PROJECT_DIR$/melos_root.iml'));
     },
   );
+
+  // https://github.com/invertase/melos/issues/1128
+  test('generates module files from the embedded templates', () async {
+    final tempDir = createTestTempDir();
+    final workspaceBuilder =
+        VirtualWorkspaceBuilder(
+            path: tempDir.path,
+            '''
+        packages:
+          - packages/**
+        ''',
+          )
+          ..addPackage(
+            '''
+          name: a
+          ''',
+            path: 'packages/a',
+          )
+          ..addPackage(
+            '''
+          name: b
+          dependencies:
+            flutter:
+              sdk: flutter
+          ''',
+            path: 'packages/b',
+          );
+    final workspace = workspaceBuilder.build();
+    final project = IntellijProject.fromWorkspace(workspace);
+    await project.generate();
+
+    final dartModule = XmlDocument.parse(
+      readTextFile(p.join(tempDir.path, 'packages', 'a', 'melos_a.iml')),
+    );
+    expect(dartModule.rootElement.getAttribute('type'), 'WEB_MODULE');
+
+    final flutterModule = XmlDocument.parse(
+      readTextFile(p.join(tempDir.path, 'packages', 'b', 'melos_b.iml')),
+    );
+    expect(flutterModule.rootElement.getAttribute('type'), 'JAVA_MODULE');
+
+    final workspaceModule = XmlDocument.parse(
+      readTextFile(project.pathWorkspaceModuleIml),
+    );
+    expect(workspaceModule.rootElement.getAttribute('type'), 'WEB_MODULE');
+
+    final modulesXml = XmlDocument.parse(readTextFile(project.pathModulesXml));
+    expect(modulesXml.findAllElements('module'), hasLength(3));
+  });
 
   // https://github.com/invertase/melos/issues/582
   test(

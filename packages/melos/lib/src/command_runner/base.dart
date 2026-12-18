@@ -1,10 +1,10 @@
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
-import 'package:cli_util/cli_logging.dart';
 import 'package:glob/glob.dart';
 
 import '../common/environment_variable_key.dart';
 import '../common/glob.dart';
+import '../common/logger.dart';
 import '../common/platform.dart';
 import '../common/utils.dart';
 import '../global_options.dart';

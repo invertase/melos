@@ -1,11 +1,11 @@
 final _mergeCommitPrefixRegex = RegExp('^Merged? (.*?:)?');
 
 final _conventionalCommitHeaderRegex = RegExp(
-  r'(?<type>[a-zA-Z0-9_]+)(\((?<scope>[a-zA-Z0-9\-_,\s\*]+)\))?(?<breaking>!)?: ?(?<description>.+)',
+  r'^(?<type>[a-zA-Z0-9_]+)(\((?<scope>[a-zA-Z0-9\-_,\s\*]+)\))?(?<breaking>!)?: ?(?<description>.+)',
 );
 
 final _breakingChangeRegex = RegExp(
-  r'^BREAKING(\sCHANGE)?:\s(?<description>.*$)',
+  r'^BREAKING( CHANGE)?: (?<description>.*$)',
   multiLine: true,
 );
 
@@ -53,7 +53,9 @@ class ConventionalCommit {
     final mergeCommitPrefixMatch = _mergeCommitPrefixRegex.firstMatch(header);
     final isMergeCommit = mergeCommitPrefixMatch != null;
     final headerMatch = _conventionalCommitHeaderRegex.firstMatch(
-      isMergeCommit ? header.substring(mergeCommitPrefixMatch.end) : header,
+      isMergeCommit
+          ? header.substring(mergeCommitPrefixMatch.end).trimLeft()
+          : header,
     );
 
     if (headerMatch == null) {
@@ -76,41 +78,26 @@ class ConventionalCommit {
         .toList();
     final description = headerMatch.namedGroup('description')!.trim();
 
-    final isBreakingChange =
-        headerMatch.namedGroup('breaking') != null ||
-        commitMessage.contains('BREAKING: ') ||
-        commitMessage.contains('BREAKING CHANGE: ');
-
-    String? breakingChangeDescription;
-    if (isBreakingChange) {
-      // If included as a footer, a breaking change MUST consist of the
-      // uppercase text BREAKING CHANGE, followed by a colon, space, and
-      // description, e.g., BREAKING CHANGE: environment variables now take
-      // precedence over config files.
-      if (commitMessage.contains('BREAKING: ') ||
-          commitMessage.contains('BREAKING CHANGE: ')) {
-        final breakingChangeMatch = _breakingChangeRegex.firstMatch(
-          commitMessage,
-        );
-        if (breakingChangeMatch == null) {
-          breakingChangeDescription = description;
-        } else {
-          breakingChangeDescription =
-              (breakingChangeMatch.namedGroup('description') ?? description)
-                  .trim();
-        }
-      } else {
-        // BREAKING CHANGE: MAY be omitted from the footer section, and the
-        // commit description SHALL be used to describe the breaking change.
-        breakingChangeDescription = description;
-      }
-    }
-
     final commitWithoutHeader = commitMessage
         .split('\n')
         .skip(1)
         .toList()
         .join('\n');
+
+    final breakingChangeMatch = _breakingChangeRegex.firstMatch(
+      commitWithoutHeader,
+    );
+    final isBreakingChange =
+        headerMatch.namedGroup('breaking') != null ||
+        breakingChangeMatch != null;
+
+    String? breakingChangeDescription;
+    if (breakingChangeMatch != null) {
+      breakingChangeDescription =
+          (breakingChangeMatch.namedGroup('description') ?? description).trim();
+    } else if (isBreakingChange) {
+      breakingChangeDescription = description;
+    }
 
     var footers = _footerRegex
         .allMatches(commitWithoutHeader)
@@ -120,13 +107,16 @@ class ConventionalCommit {
         .toList();
 
     // We assume that anything left over in the commit message after removing
-    // the header and footers is the body. This is a quick way to support
-    // multi-paragraph multi-line bodies.
-    String? body = commitWithoutHeader;
-    for (final footer in footers) {
-      body = body!.replaceAll(footer, '');
-    }
-    body = body!.trim();
+    // the header and footer lines is the body. This is a quick way to support
+    // multi-paragraph multi-line bodies. Footer lines are removed by matching
+    // whole lines rather than by substring replacement, so that body prose
+    // which happens to contain the same text as a footer is not corrupted.
+    final footerLines = footers.toSet();
+    String? body = commitWithoutHeader
+        .split('\n')
+        .where((line) => !footerLines.contains(line.trim()))
+        .join('\n')
+        .trim();
     if (body.isEmpty) {
       // Should be null if no body specified, or empty in this case.
       body = null;

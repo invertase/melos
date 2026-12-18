@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:melos/melos.dart';
 import 'package:melos/src/common/glob.dart';
 import 'package:melos/src/common/io.dart';
+import 'package:melos/src/common/platform.dart' show LocalPlatform;
 import 'package:melos/src/common/shared_dependency_marker.dart';
 import 'package:melos/src/common/utils.dart';
 import 'package:path/path.dart' as p;
-import 'package:platform/platform.dart' show FakePlatform, LocalPlatform;
 import 'package:pub_semver/pub_semver.dart';
 import 'package:pubspec_parse/pubspec_parse.dart';
 import 'package:test/test.dart';
@@ -440,6 +440,8 @@ Generating IntelliJ IDE files...
           ),
         );
 
+        writeLocalPubspecOverrides(workspaceDir);
+
         final logger = TestLogger();
         final config = await MelosWorkspaceConfig.fromWorkspaceRoot(
           workspaceDir,
@@ -523,17 +525,16 @@ Generating IntelliJ IDE files...
         );
 
         // Pre-existing pubspec_overrides.yaml with a user-defined override.
-        final overridesPath = pubspecOverridesPathForDirectory(
-          workspaceDir.path,
-        );
-        writeTextFile(
-          overridesPath,
-          '''
-dependency_overrides:
+        writeLocalPubspecOverrides(
+          workspaceDir,
+          extraOverrides: '''
   meta:
     hosted: https://pub.dev
     version: ^1.0.0
 ''',
+        );
+        final overridesPath = pubspecOverridesPathForDirectory(
+          workspaceDir.path,
         );
 
         final logger = TestLogger();
@@ -608,6 +609,8 @@ dependency_overrides:
             },
           ),
         );
+
+        writeLocalPubspecOverrides(workspaceDir);
 
         final logger = TestLogger();
         final config = await MelosWorkspaceConfig.fromWorkspaceRoot(

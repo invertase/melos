@@ -1,8 +1,7 @@
-import 'package:cli_util/cli_logging.dart';
-import 'package:collection/collection.dart' hide stronglyConnectedComponents;
-import 'package:graphs/graphs.dart';
+import 'package:collection/collection.dart';
 
 import '../package.dart';
+import 'logger.dart';
 
 /// Sorts [packages] in topological order so they can be published without
 /// errors.
@@ -19,15 +18,15 @@ void sortPackagesForPublishing(List<Package> packages) {
         ...package.devDependencies.where(packageNames.contains),
       ],
   };
-  final ordered =
-      stronglyConnectedComponents(graph.keys, (package) => graph[package]!)
-          .expand(
-            (component) => component.sortedByCompare(
-              (package) => package.length,
-              (a, b) => b - a,
-            ),
-          )
-          .toList();
+  // Reversed so that dependencies come before their dependents.
+  final ordered = stronglyConnectedComponents(graph).reversed
+      .expand(
+        (component) => component.sortedByCompare(
+          (package) => package.length,
+          (a, b) => b - a,
+        ),
+      )
+      .toList();
 
   packages.sort((a, b) {
     return ordered.indexOf(a.name).compareTo(ordered.indexOf(b.name));
@@ -113,20 +112,44 @@ List<List<Package>> whereOnlyExecutablePackages(
 /// All dependencies between packages in the workspace are considered, including
 /// `dev_dependencies` and `dependency_overrides`.
 List<List<Package>> findCyclicDependenciesInWorkspace(List<Package> packages) {
-  return stronglyConnectedComponents(
-    packages,
-    (package) => package.allDependenciesInWorkspace.values,
-  ).where((component) => component.length > 1).map((component) {
-    try {
-      topologicalSort(
-        component,
-        (package) => package.allDependenciesInWorkspace.values,
-      );
-    } on CycleException<Package> catch (error) {
-      return error.cycle;
+  final graph = <Package, Iterable<Package>>{};
+  void addToGraph(Package package) {
+    if (graph.containsKey(package)) return;
+    final dependencies = package.allDependenciesInWorkspace.values;
+    graph[package] = dependencies;
+    dependencies.forEach(addToGraph);
+  }
+
+  packages.forEach(addToGraph);
+
+  return stronglyConnectedComponents(graph)
+      .where((component) => component.length > 1)
+      .map((component) => _findCycle(component, graph))
+      .toList();
+}
+
+/// Returns a cycle within the strongly connected [component] of [graph], as
+/// the list of nodes on it, starting from the node that closes the cycle.
+List<T> _findCycle<T>(Set<T> component, Map<T, Iterable<T>> graph) {
+  final path = <T>[];
+  final visited = <T>{};
+
+  List<T>? visit(T node) {
+    final cycleStart = path.indexOf(node);
+    if (cycleStart != -1) return path.sublist(cycleStart);
+    if (!visited.add(node)) return null;
+
+    path.add(node);
+    for (final next in graph[node]!.where(component.contains)) {
+      final cycle = visit(next);
+      if (cycle != null) return cycle;
     }
-    throw StateError('Expected a cycle to be found.');
-  }).toList();
+    path.removeLast();
+    return null;
+  }
+
+  return visit(component.first) ??
+      (throw StateError('Expected a cycle to be found.'));
 }
 
 void printCyclesInDependencies(List<List<Package>> cycles, Logger logger) {

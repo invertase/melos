@@ -14,3 +14,7 @@ dependencies:
     sdk: flutter
   melos:
     path: ../melos
+
+dependency_overrides:
+  conventional_commit:
+    path: ../conventional_commit

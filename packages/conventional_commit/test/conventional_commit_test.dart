@@ -52,6 +52,8 @@ void main() {
       expect(ConventionalCommit.tryParse(': new feature'), isNull);
       expect(ConventionalCommit.tryParse(' (): new feature'), isNull);
       expect(ConventionalCommit.tryParse('feat()'), isNull);
+      expect(ConventionalCommit.tryParse('Not a fix: just a note'), isNull);
+      expect(ConventionalCommit.tryParse('Revert "feat: add thing"'), isNull);
     });
 
     test(
@@ -292,6 +294,28 @@ void main() {
         )!.isBreakingChange,
         isFalse,
       );
+      // Only a footer at the start of a line marks a breaking change, not the
+      // same text in the header or in the middle of a body line.
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING CHANGE: footer',
+        )!.isBreakingChange,
+        isFalse,
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'fix: keep the old API\n\n'
+          'This is not a BREAKING CHANGE: existing callers keep working.',
+        )!.isBreakingChange,
+        isFalse,
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'fix: keep the old API\n\n'
+          'Callers no longer see the BREAKING: prefix in logs.',
+        )!.isBreakingChange,
+        isFalse,
+      );
     });
 
     test('breakingChangeDescription', () {
@@ -344,6 +368,22 @@ void main() {
           'docs(scope): foo bar \n\nBREAKING CHANGE: I broke something again.',
         )!.breakingChangeDescription,
         equals('I broke something again.'),
+      );
+
+      // Should be the footer message, not the commit description, when the
+      // footer text also appears earlier in the message.
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING CHANGE: footer\n\n'
+          'BREAKING CHANGE: The footer is now required.',
+        )!.breakingChangeDescription,
+        equals('The footer is now required.'),
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING CHANGE: footer',
+        )!.breakingChangeDescription,
+        isNull,
       );
     });
 
@@ -410,6 +450,25 @@ void main() {
       expect(
         ConventionalCommit.tryParse(commitMessageWithoutBodyExample)!.body,
         isNull,
+      );
+    });
+
+    test('body is not corrupted when it contains text matching a footer', () {
+      const commitMessage = '''
+fix: resolve timeout
+
+The old Refs #123 approach was wrong and needed a rewrite.
+
+Refs #123
+''';
+      final commit = ConventionalCommit.tryParse(commitMessage)!;
+      // The footer line should be extracted.
+      expect(commit.footers, equals(['Refs #123']));
+      // The inline occurrence of "Refs #123" inside the body paragraph must be
+      // preserved; only the footer line should be stripped from the body.
+      expect(
+        commit.body,
+        equals('The old Refs #123 approach was wrong and needed a rewrite.'),
       );
     });
 

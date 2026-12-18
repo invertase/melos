@@ -3,18 +3,15 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart' as xml;
 
-import '../common/utils.dart' as utils;
 import '../package.dart';
 import '../workspace.dart';
+import 'intellij_templates.dart';
 import 'io.dart';
 import 'platform.dart';
 
 const String kRunConfigurationPrefix = 'melos_';
 
-const String _kTemplatesDirName = 'templates';
-const String _kIntellijDirName = 'intellij';
 const String _kDotIdeaDirName = '.idea';
-const String _kTmplExtension = '.tmpl';
 
 /// IntelliJ project IDE configuration helper.
 class IntellijProject {
@@ -23,25 +20,6 @@ class IntellijProject {
     : _workspace = workspace;
 
   final MelosWorkspace _workspace;
-
-  final Map<String, String> _cacheTemplates = <String, String>{};
-
-  Future<String>? _pathTemplates;
-
-  /// Fully qualified path to the intellij templates shipped as part of Melos.
-  Future<String> get pathTemplates =>
-      _pathTemplates ??= _resolvePathTemplates();
-
-  Future<String> _resolvePathTemplates() async {
-    // For a globally-activated Melos with a custom PUB_CACHE, the
-    // isolate-resolved root can point into the default pub-cache even though
-    // the templates live in PUB_CACHE (see invertase/melos#749).
-    final melosRoot = utils.applyPubCacheOverride(
-      await utils.getMelosRoot(),
-      probeSubdirectory: _kTemplatesDirName,
-    );
-    return p.join(melosRoot, _kTemplatesDirName, _kIntellijDirName);
-  }
 
   Directory get runConfigurationsDir =>
       Directory(p.join(dotIdeaDir.path, 'runConfigurations'));
@@ -89,10 +67,6 @@ class IntellijProject {
     return p.join(package.path, '${packageModuleName(package)}.iml');
   }
 
-  Future<String> pathTemplatesForDirectory(String directory) async {
-    return p.join(await pathTemplates, directory);
-  }
-
   String injectTemplateVariable({
     required String template,
     required String variableName,
@@ -114,32 +88,6 @@ class IntellijProject {
       );
     });
     return updatedTemplate;
-  }
-
-  /// Reads a file template from the templates directory.
-  ///
-  /// Additionally keeps a cache to reduce reads.
-  Future<String> readFileTemplate(
-    String fileName, {
-    String? templateCategory,
-  }) async {
-    if (_cacheTemplates[fileName] != null) {
-      return _cacheTemplates[fileName]!;
-    }
-
-    String templatesRootPath;
-    if (templateCategory != null) {
-      templatesRootPath = await pathTemplatesForDirectory(templateCategory);
-    } else {
-      templatesRootPath = await pathTemplates;
-    }
-
-    final templateFile = p.join(templatesRootPath, '$fileName$_kTmplExtension');
-    final template = await readTextFileAsync(templateFile);
-
-    _cacheTemplates[fileName] = template;
-
-    return template;
   }
 
   xml.XmlElement ideaModuleElementForName(
@@ -182,16 +130,13 @@ class IntellijProject {
     return forceWriteToFile(pathDotName, _workspace.config.name);
   }
 
-  String moduleTemplateFileForPackageType(PackageType type) {
-    switch (type) {
-      case PackageType.flutterPackage:
-      case PackageType.flutterPlugin:
-        return 'flutter_plugin_module.iml';
-      case PackageType.flutterApp:
-        return 'flutter_app_module.iml';
-      case PackageType.dartPackage:
-        return 'dart_package_module.iml';
-    }
+  String moduleTemplateForPackageType(PackageType type) {
+    return switch (type) {
+      PackageType.flutterPackage ||
+      PackageType.flutterPlugin => flutterPluginModuleTemplate,
+      PackageType.flutterApp => flutterAppModuleTemplate,
+      PackageType.dartPackage => dartPackageModuleTemplate,
+    };
   }
 
   Future<void> writePackageModule(Package package) async {
@@ -202,12 +147,7 @@ class IntellijProject {
       return;
     }
 
-    final template = await readFileTemplate(
-      moduleTemplateFileForPackageType(package.type),
-      templateCategory: 'modules',
-    );
-
-    return forceWriteToFile(path, template);
+    return forceWriteToFile(path, moduleTemplateForPackageType(package.type));
   }
 
   Future<void> writePackageModules() async {
@@ -225,14 +165,7 @@ class IntellijProject {
       return;
     }
 
-    final ideaWorkspaceModuleImlTemplate = await readFileTemplate(
-      'workspace_root_module.iml',
-      templateCategory: 'modules',
-    );
-    return forceWriteToFile(
-      path,
-      ideaWorkspaceModuleImlTemplate,
-    );
+    return forceWriteToFile(path, workspaceRootModuleTemplate);
   }
 
   Future<List<xml.XmlElement>> mergeExistingModules(
@@ -294,9 +227,8 @@ class IntellijProject {
     }
     ideaModules.add(ideaModuleElementForName(workspaceModuleName));
     final mergedModules = await mergeExistingModules(ideaModules);
-    final ideaModulesXmlTemplate = await readFileTemplate('modules.xml');
     final generatedModulesXml = injectTemplateVariable(
-      template: ideaModulesXmlTemplate,
+      template: modulesXmlTemplate,
       variableName: 'modules',
       variableValue: mergedModules.join('\n'),
     );
@@ -314,10 +246,6 @@ class IntellijProject {
   }
 
   Future<void> writeMelosScripts() async {
-    final melosScriptTemplate = await readFileTemplate(
-      'shell_script.xml',
-      templateCategory: 'runConfigurations',
-    );
     final runConfigurations = <String, String>{
       'Melos -&gt; Bootstrap Workspace': 'bootstrap',
       'Melos -&gt; Clean Workspace': 'clean',
@@ -338,7 +266,7 @@ class IntellijProject {
       );
 
       final generatedRunConfiguration = injectTemplateVariables(
-        melosScriptTemplate,
+        shellScriptTemplate,
         {
           'scriptName': _escapeXmlAttr(scriptName),
           'scriptArgs': _escapeXmlAttr(scriptArgs),
@@ -359,15 +287,6 @@ class IntellijProject {
   }
 
   Future<void> writeFlutterRunScripts() async {
-    final flutterRunTemplate = await readFileTemplate(
-      'flutter_run.xml',
-      templateCategory: 'runConfigurations',
-    );
-    final flutterRunWithArgsTemplate = await readFileTemplate(
-      'flutter_run_with_args.xml',
-      templateCategory: 'runConfigurations',
-    );
-
     final runArguments = _workspace.config.ide.intelliJ.runArguments;
 
     // Warn about packages in runArguments that don't exist in the workspace or
@@ -497,7 +416,7 @@ class IntellijProject {
 
   Future<void> writeFlutterTestScripts() {
     return _writeTestScripts(
-      templateFileName: 'flutter_test.xml',
+      template: flutterTestTemplate,
       displayName: 'Flutter Test',
       outputFilePrefix: 'melos_flutter_test_',
       shouldGenerate: (package) =>
@@ -507,7 +426,7 @@ class IntellijProject {
 
   Future<void> writeDartTestScripts() {
     return _writeTestScripts(
-      templateFileName: 'dart_test.xml',
+      template: dartTestTemplate,
       displayName: 'Dart Test',
       outputFilePrefix: 'melos_dart_test_',
       shouldGenerate: (package) => !package.isFlutterPackage,
@@ -515,16 +434,11 @@ class IntellijProject {
   }
 
   Future<void> _writeTestScripts({
-    required String templateFileName,
+    required String template,
     required String displayName,
     required String outputFilePrefix,
     required bool Function(Package package) shouldGenerate,
   }) async {
-    final template = await readFileTemplate(
-      templateFileName,
-      templateCategory: 'runConfigurations',
-    );
-
     await Future.forEach(_workspace.filteredPackages.values, (package) async {
       if (!package.hasTests || !shouldGenerate(package)) {
         return;
@@ -548,11 +462,6 @@ class IntellijProject {
   }
 
   Future<void> writeDartRunScripts() async {
-    final dartRunTemplate = await readFileTemplate(
-      'dart_run.xml',
-      templateCategory: 'runConfigurations',
-    );
-
     await Future.forEach(_workspace.filteredPackages.values, (package) async {
       if (package.isFlutterPackage) {
         return;

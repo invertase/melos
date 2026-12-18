@@ -155,8 +155,6 @@ mixin _VersionMixin on _RunMixin {
       ..child(targetStyle(workspace.path))
       ..newLine();
 
-    final commitMessageTemplate = Template(message, delimiters: '{ }');
-
     if (config.commands.version.fetchTags) {
       await gitFetchTags(workingDirectory: workspace.path, logger: logger);
     }
@@ -476,7 +474,7 @@ mixin _VersionMixin on _RunMixin {
       await _gitCommitChanges(
         workspace,
         pendingPackageUpdates,
-        commitMessageTemplate,
+        message,
         updateDependentsVersions: updateDependentsVersions,
         signOff: signOff,
       );
@@ -1452,7 +1450,7 @@ mixin _VersionMixin on _RunMixin {
   Future<void> _gitCommitChanges(
     MelosWorkspace workspace,
     List<MelosPendingPackageUpdate> pendingPackageUpdates,
-    Template commitMessageTemplate, {
+    String commitMessageTemplate, {
     required bool updateDependentsVersions,
     required bool signOff,
   }) async {
@@ -1468,9 +1466,10 @@ mixin _VersionMixin on _RunMixin {
         .join('\n');
 
     // Render our commit message template into the final string
-    final resolvedCommitMessage = commitMessageTemplate.renderString({
-      packageVersionsTemplateVar: publishedPackagesMessage,
-    });
+    final resolvedCommitMessage = commitMessageTemplate.replaceAll(
+      '{$packageVersionsTemplateVar}',
+      publishedPackagesMessage,
+    );
 
     // TODO this is currently blocking git submodules support (if we decide to
     // support it later) for packages as commit is only ran at the root.
