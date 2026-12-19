@@ -71,7 +71,7 @@ class GitHubRepository extends HostedGitRepository with SupportsManualRelease {
 
   factory GitHubRepository.fromUrl(Uri uri) {
     if (uri.scheme == 'https' && uri.host == 'github.com') {
-      final match = RegExp(r'^/(.+)/(.+)/?$').firstMatch(uri.path);
+      final match = RegExp(r'^/(.+)/([^/]+)/?$').firstMatch(uri.path);
       if (match != null) {
         return GitHubRepository(
           owner: match.group(1)!,
@@ -156,7 +156,7 @@ class GitLabRepository extends HostedGitRepository {
 
   factory GitLabRepository.fromUrl(Uri uri) {
     if (uri.scheme == 'https' && uri.host == 'gitlab.com') {
-      final match = RegExp(r'^/(.+)?/(.+)/?$').firstMatch(uri.path);
+      final match = RegExp(r'^/(.+)?/([^/]+)/?$').firstMatch(uri.path);
       if (match != null) {
         return GitLabRepository(
           owner: match.group(1)!,
@@ -220,7 +220,7 @@ class BitbucketRepository extends HostedGitRepository {
 
   factory BitbucketRepository.fromUrl(Uri uri) {
     if (uri.scheme == 'https' && uri.host == 'bitbucket.org') {
-      final match = RegExp(r'^/(.+)?/(.+)/?$').firstMatch(uri.path);
+      final match = RegExp(r'^/(.+)?/([^/]+)/?$').firstMatch(uri.path);
       if (match != null) {
         return BitbucketRepository(
           owner: match.group(1)!,
@@ -267,7 +267,7 @@ class AzureDevOpsRepository extends HostedGitRepository {
 
   factory AzureDevOpsRepository.fromUrl(Uri uri) {
     final match = RegExp(
-      r'(https://dev.azure.com/.+)/(.+)/_git/(.+)/?$',
+      r'(https://dev.azure.com/.+)/(.+)/_git/([^/]+)/?$',
     ).firstMatch(uri.toString());
     if (match != null) {
       return AzureDevOpsRepository(
@@ -280,7 +280,7 @@ class AzureDevOpsRepository extends HostedGitRepository {
     // Azure DevOps has also an older URL format, see
     // https://learn.microsoft.com/en-us/azure/devops/extend/develop/work-with-urls
     final matchOld = RegExp(
-      r'(https://.+\.visualstudio.com)/(.+)/_git/(.+)/?$',
+      r'(https://.+\.visualstudio.com)/(.+)/_git/([^/]+)/?$',
     ).firstMatch(uri.toString());
     if (matchOld != null) {
       return AzureDevOpsRepository(
