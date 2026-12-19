@@ -41,6 +41,20 @@ void main() {
         expect(repo.url, Uri.parse('https://github.com/a/b/'));
       });
 
+      test('ignores a trailing slash in the repository URL', () {
+        final repo = GitHubRepository.fromUrl(
+          Uri.parse('https://github.com/a/b/'),
+        );
+
+        expect(repo.owner, 'a');
+        expect(repo.name, 'b');
+        expect(repo.url, Uri.parse('https://github.com/a/b/'));
+        expect(
+          repo.commitUrl('abc').toString(),
+          'https://github.com/a/b/commit/abc',
+        );
+      });
+
       test('throws if URL is not a valid GitHub repository URL', () {
         void expectBadUrl(String url) {
           final uri = Uri.parse(url);
@@ -133,6 +147,20 @@ void main() {
         expect(repo.owner, 'a/b');
         expect(repo.name, 'c');
         expect(repo.url, Uri.parse('https://gitlab.com/a/b/c/'));
+      });
+
+      test('ignores a trailing slash in the repository URL', () {
+        final repo = GitLabRepository.fromUrl(
+          Uri.parse('https://gitlab.com/a/b/c/'),
+        );
+
+        expect(repo.owner, 'a/b');
+        expect(repo.name, 'c');
+        expect(repo.url, Uri.parse('https://gitlab.com/a/b/c/'));
+        expect(
+          repo.commitUrl('abc').toString(),
+          'https://gitlab.com/a/b/c/-/commit/abc',
+        );
       });
 
       test('throws if URL is not a valid GitLab repository URL', () {
@@ -244,6 +272,19 @@ void main() {
         expect(repo.owner, 'a');
         expect(repo.name, 'b');
         expect(repo.url, Uri.parse('https://bitbucket.org/a/b/'));
+      });
+
+      test('ignores a trailing slash in the repository URL', () {
+        final repo = BitbucketRepository.fromUrl(
+          Uri.parse('https://bitbucket.org/a/b/'),
+        );
+
+        expect(repo.owner, 'a');
+        expect(repo.name, 'b');
+        expect(
+          repo.commitUrl('abc').toString(),
+          'https://bitbucket.org/a/b/commits/abc',
+        );
       });
 
       test('throws if URL is not a valid GitLab repository URL', () {
