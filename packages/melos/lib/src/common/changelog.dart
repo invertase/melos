@@ -243,9 +243,9 @@ extension ChangelogStringBufferExtension on StringBuffer {
 
     if (version.linkToCommits || version.includeCommitId) {
       final shortCommitId = commit.id.substring(0, 8);
-      final commitUrl = repository!.commitUrl(commit.id);
       write(' (');
       if (version.linkToCommits) {
+        final commitUrl = repository!.commitUrl(commit.id);
         writeLink(shortCommitId, uri: commitUrl.toString());
       } else {
         write(shortCommitId);
