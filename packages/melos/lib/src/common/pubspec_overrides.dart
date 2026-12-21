@@ -14,6 +14,13 @@ class PubspecOverrides {
   const PubspecOverrides(this.dependencyOverrides);
 
   factory PubspecOverrides.parse(String yaml) {
+    // A file with only comments, or with an empty flow mapping (`{}`), has no
+    // overrides. Prepending `name: dummy` to the latter would not be valid
+    // YAML.
+    final contents = loadYaml(yaml);
+    if (contents == null || (contents is Map && contents.isEmpty)) {
+      return const PubspecOverrides({});
+    }
     final pubspec = Pubspec.parse('name: dummy\n$yaml');
     return PubspecOverrides(pubspec.dependencyOverrides);
   }
@@ -131,6 +138,13 @@ String? mergeMelosPubspecOverrides(
     }
   }
 
+  // The marker comment can name packages that have no entry in
+  // `dependency_overrides`, e.g. when it is empty. Those are not managed
+  // overrides anymore.
+  newManagedDependencyOverrides.removeWhere(
+    (packageName) => !(dependencyOverrides?.containsKey(packageName) ?? false),
+  );
+
   if (melosDependencyOverrides.isNotEmpty) {
     // Now melosDependencyOverrides only contains new dependencies that need to
     // be added to the `pubspec_overrides.yaml` file.
@@ -178,21 +192,25 @@ String? mergeMelosPubspecOverrides(
     // No dependencies need to be added to the `pubspec_overrides.yaml` file.
     // This means it is possible that dependency_overrides and/or
     // melos_managed_dependency_overrides are now empty.
-    if (dependencyOverrides?.isEmpty ?? false) {
+    if ((dependencyOverrides?.isEmpty ?? false) &&
+        pubspecOverrides is Map &&
+        pubspecOverrides.containsKey('dependency_overrides')) {
       pubspecOverridesEditor.remove(['dependency_overrides']);
     }
   }
 
-  if (pubspecOverridesEditor.edits.isNotEmpty) {
+  // The changes to the `pubspec_overrides.yaml` file might require a change
+  // in the managed dependencies marker comment.
+  final setOfManagedDependenciesChanged =
+      !const DeepCollectionEquality.unordered().equals(
+        currentManagedDependencyOverrides,
+        newManagedDependencyOverrides,
+      );
+
+  if (pubspecOverridesEditor.edits.isNotEmpty ||
+      setOfManagedDependenciesChanged) {
     var result = pubspecOverridesEditor.toString();
 
-    // The changes to the `pubspec_overrides.yaml` file might require a change
-    // in the managed dependencies marker comment.
-    final setOfManagedDependenciesChanged =
-        !const DeepCollectionEquality.unordered().equals(
-          currentManagedDependencyOverrides,
-          newManagedDependencyOverrides,
-        );
     if (setOfManagedDependenciesChanged) {
       if (newManagedDependencyOverrides.isEmpty) {
         // When there are no managed dependencies, remove the marker comment.
@@ -215,7 +233,8 @@ String? mergeMelosPubspecOverrides(
       }
     }
 
-    if (result.trim() == '{}') {
+    final trimmedResult = result.trim();
+    if (trimmedResult.isEmpty || trimmedResult == '{}') {
       // YamlEditor uses an empty dictionary ({}) when all properties have been
       // removed and the file is essentially empty.
       return '';
