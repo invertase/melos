@@ -816,10 +816,10 @@ void main() {
   });
 
   group('IDEConfigs', () {
-    test('enables intelliJ by default', () {
+    test('does not enable intelliJ by default', () {
       expect(
         IDEConfigs.empty.intelliJ.enabled,
-        true,
+        false,
       );
     });
 
@@ -835,7 +835,7 @@ void main() {
         expect(
           IDEConfigs.fromYaml(const {}),
           isA<IDEConfigs>()
-              .having((e) => e.intelliJ.enabled, 'intelliJ.enabled', true)
+              .having((e) => e.intelliJ.enabled, 'intelliJ.enabled', false)
               .having(
                 (e) => e.intelliJ.executeInTerminal,
                 'intelliJ.executeInTerminal',
@@ -872,6 +872,13 @@ void main() {
       );
     });
 
+    test('disabled config is not enabled', () {
+      expect(
+        IntelliJConfig.disabled.enabled,
+        false,
+      );
+    });
+
     test('has "melos_" moduleNamePrefix by default', () {
       expect(
         IntelliJConfig.empty.moduleNamePrefix,
@@ -897,7 +904,7 @@ void main() {
       test('supports "enabled"', () {
         expect(
           IntelliJConfig.fromYaml(const {'enabled': false}),
-          const IntelliJConfig(enabled: false),
+          IntelliJConfig.disabled,
         );
         expect(
           IntelliJConfig.fromYaml(const {'enabled': true}),
@@ -1134,7 +1141,11 @@ void main() {
         test('accepts boolean as yaml', () {
           expect(
             IntelliJConfig.fromYaml(false),
-            const IntelliJConfig(enabled: false),
+            IntelliJConfig.disabled,
+          );
+          expect(
+            IntelliJConfig.fromYaml(true),
+            IntelliJConfig.empty,
           );
         });
 

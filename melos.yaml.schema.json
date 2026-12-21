@@ -129,7 +129,7 @@
           "anyOf": [
             {
               "type": "boolean",
-              "description": "Whether IntelliJ support is enabled."
+              "description": "Whether IntelliJ support is enabled. IntelliJ support is opt-in: no files are generated unless an ide/intellij section is present. Adding the section enables generation, unless this is set to false."
             },
             {
               "type": "object",
@@ -138,7 +138,7 @@
               "properties": {
                 "enabled": {
                   "type": "boolean",
-                  "description": "Whether IntelliJ support is enabled."
+                  "description": "Whether to generate IntelliJ IDEA config files. IntelliJ support is opt-in: no files are generated unless an ide/intellij section is present. Adding the section enables generation, unless this is set to false."
                 },
                 "moduleNamePrefix": {
                   "type": "string",

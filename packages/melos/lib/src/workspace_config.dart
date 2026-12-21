@@ -22,13 +22,15 @@ import 'scripts.dart';
 /// IDE-specific configurations.
 @immutable
 class IDEConfigs {
-  const IDEConfigs({this.intelliJ = IntelliJConfig.empty});
+  const IDEConfigs({this.intelliJ = IntelliJConfig.disabled});
 
   factory IDEConfigs.fromYaml(Map<Object?, Object?> yaml) {
     return IDEConfigs(
+      // IntelliJ support is opt-in: without an `intellij` section it
+      // stays disabled and no files are generated.
       intelliJ: yaml.containsKey('intellij')
           ? IntelliJConfig.fromYaml(yaml['intellij'])
-          : IntelliJConfig.empty,
+          : IntelliJConfig.disabled,
     );
   }
 
@@ -81,6 +83,8 @@ class IntelliJConfig {
               path: 'ide/intellij',
             )
           : _defaultModuleNamePrefix;
+      // An explicit `ide/intellij` section enables generation unless
+      // `enabled` is set to `false`.
       final enabled = yaml.containsKey('enabled')
           ? assertKeyIsA<bool>(key: 'enabled', map: yaml, path: 'ide/intellij')
           : _defaultEnabled;
@@ -181,6 +185,11 @@ class IntelliJConfig {
   }
 
   static const empty = IntelliJConfig();
+
+  /// The configuration used when no `ide/intellij` section is present:
+  /// IntelliJ support is opt-in, so generation is disabled.
+  static const disabled = IntelliJConfig(enabled: false);
+
   static const _defaultModuleNamePrefix = 'melos_';
   static const _defaultScriptNamePrefix = 'Melos Run -> ';
   static const _defaultEnabled = true;

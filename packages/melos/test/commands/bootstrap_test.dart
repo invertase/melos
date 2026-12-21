@@ -100,9 +100,6 @@ melos bootstrap
 Running "${pubExecArgs.join(' ')} get" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 1 packages bootstrapped
 ''',
         ),
@@ -339,9 +336,6 @@ melos bootstrap
 
 Running "flutter pub get" in workspace...''',
                 '''
-  > SUCCESS
-
-Generating IntelliJ IDE files...
   > SUCCESS
 
  -> 4 packages bootstrapped
@@ -832,9 +826,6 @@ melos bootstrap
 Running "${pubExecArgs.join(' ')} get --offline" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 0 packages bootstrapped
 ''',
         ),
@@ -934,9 +925,6 @@ melos bootstrap
 Running "${pubExecArgs.join(' ')} get --enforce-lockfile" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 0 packages bootstrapped
 ''',
         ),
@@ -996,9 +984,6 @@ melos bootstrap
 Running "${pubExecArgs.join(' ')} get" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 0 packages bootstrapped
 ''',
           ),
@@ -1048,9 +1033,6 @@ melos bootstrap
   └> ${workspaceDir.path}
 
 Running "${pubExecArgs.join(' ')} get" in workspace...
-  > SUCCESS
-
-Generating IntelliJ IDE files...
   > SUCCESS
 
  -> 0 packages bootstrapped
@@ -1103,9 +1085,6 @@ melos bootstrap
 Running "${pubExecArgs.join(' ')} get --no-precompile" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 0 packages bootstrapped
 ''',
         ),
@@ -1154,9 +1133,6 @@ melos bootstrap
   └> ${workspaceDir.path}
 
 Running "${pubExecArgs.join(' ')} get --no-precompile --no-example" in workspace...
-  > SUCCESS
-
-Generating IntelliJ IDE files...
   > SUCCESS
 
  -> 0 packages bootstrapped
@@ -1611,9 +1587,6 @@ melos bootstrap
 Running "dart pub get --offline" in workspace...
   > SUCCESS
 
-Generating IntelliJ IDE files...
-  > SUCCESS
-
  -> 1 packages bootstrapped
 ''',
         ),
@@ -1658,8 +1631,8 @@ Skipping "dart pub get" in workspace (--no-pub)...
     });
   });
 
-  group('melos bs --no-pub', () {
-    test('should skip pub get', () async {
+  group('melos bs with IntelliJ opt-in', () {
+    test('does not generate IntelliJ IDE files by default', () async {
       final workspaceDir = await createTemporaryWorkspace(
         workspacePackages: ['a'],
       );
@@ -1684,7 +1657,151 @@ melos bootstrap
 Skipping "dart pub get" in workspace (--no-pub)...
   > SUCCESS
 
+ -> 1 packages bootstrapped
+''',
+        ),
+      );
+      expect(
+        Directory(p.join(workspaceDir.path, '.idea')).existsSync(),
+        isFalse,
+      );
+    });
+
+    test(
+      'generates IntelliJ IDE files when only options are configured',
+      () async {
+        final workspaceDir = await createTemporaryWorkspace(
+          workspacePackages: ['a'],
+          configBuilder: (path) => MelosWorkspaceConfig.fromYaml(
+            createYamlMap(
+              {
+                'melos': {
+                  'ide': {
+                    'intellij': {
+                      'moduleNamePrefix': 'custom_',
+                    },
+                  },
+                },
+              },
+              defaults: configMapDefaults,
+            ),
+            path: path,
+          ),
+        );
+        await createProject(
+          workspaceDir,
+          Pubspec('a'),
+        );
+
+        final logger = TestLogger();
+        final config = await MelosWorkspaceConfig.fromWorkspaceRoot(
+          workspaceDir,
+        );
+        final melos = Melos(logger: logger, config: config);
+
+        await runMelosBootstrap(melos, logger, noPub: true);
+
+        expect(
+          logger.output,
+          ignoringAnsii(
+            '''
+melos bootstrap
+  └> ${workspaceDir.path}
+
+Skipping "dart pub get" in workspace (--no-pub)...
+  > SUCCESS
+
 Generating IntelliJ IDE files...
+  > SUCCESS
+
+ -> 1 packages bootstrapped
+''',
+          ),
+        );
+        expect(
+          Directory(p.join(workspaceDir.path, '.idea')).existsSync(),
+          isTrue,
+        );
+        expect(
+          File(
+            p.join(workspaceDir.path, 'packages', 'a', 'custom_a.iml'),
+          ).existsSync(),
+          isTrue,
+        );
+      },
+    );
+
+    test('generates IntelliJ IDE files', () async {
+      final workspaceDir = await createTemporaryWorkspace(
+        workspacePackages: ['a'],
+        configBuilder: (path) => MelosWorkspaceConfig(
+          name: 'workspace',
+          packages: const [],
+          path: path,
+          ide: const IDEConfigs(
+            intelliJ: IntelliJConfig.empty,
+          ),
+        ),
+      );
+      await createProject(
+        workspaceDir,
+        Pubspec('a'),
+      );
+
+      final logger = TestLogger();
+      final config = await MelosWorkspaceConfig.fromWorkspaceRoot(workspaceDir);
+      final melos = Melos(logger: logger, config: config);
+
+      await runMelosBootstrap(melos, logger, noPub: true);
+
+      expect(
+        logger.output,
+        ignoringAnsii(
+          '''
+melos bootstrap
+  └> ${workspaceDir.path}
+
+Skipping "dart pub get" in workspace (--no-pub)...
+  > SUCCESS
+
+Generating IntelliJ IDE files...
+  > SUCCESS
+
+ -> 1 packages bootstrapped
+''',
+        ),
+      );
+      expect(
+        Directory(p.join(workspaceDir.path, '.idea')).existsSync(),
+        isTrue,
+      );
+    });
+  });
+
+  group('melos bs --no-pub', () {
+    test('should skip pub get', () async {
+      final workspaceDir = await createTemporaryWorkspace(
+        workspacePackages: ['a'],
+      );
+      await createProject(
+        workspaceDir,
+        Pubspec('a'),
+      );
+
+      final logger = TestLogger();
+      final config = await MelosWorkspaceConfig.fromWorkspaceRoot(workspaceDir);
+      final melos = Melos(logger: logger, config: config);
+
+      await runMelosBootstrap(melos, logger, noPub: true);
+
+      expect(
+        logger.output,
+        ignoringAnsii(
+          '''
+melos bootstrap
+  └> ${workspaceDir.path}
+
+Skipping "dart pub get" in workspace (--no-pub)...
   > SUCCESS
 
  -> 1 packages bootstrapped

@@ -345,9 +345,9 @@ for more details.
   - `--post-filter`
     - Applies a filter after the dependencies and dependents have been
       included.
-- ♨️ Advanced support for IntelliJ IDEs with automatic creation of
+- ♨️ Advanced, opt-in support for IntelliJ IDEs with automatic creation of
   [run configurations for workspace defined scripts and more](https://melos.invertase.dev/~melos-latest/ide-support)
-  on workspace bootstrap.
+  on workspace bootstrap, when an `ide/intellij` section is configured.
   - Integration with VS Code through an [extension][melos-code].
 
 ## Getting Started
