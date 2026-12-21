@@ -206,6 +206,34 @@ dependency_overrides:
       expect(fileExists(overridesPath(workspace)), isFalse);
     });
 
+    /// Expects the `pubspec_overrides.yaml` with [overrides] to be deleted.
+    Future<void> expectDeleted(String overrides) async {
+      final workspace = await createWorkspaceWithOverrides(overrides);
+
+      expect(
+        cleanLegacyPubspecOverrides(workspace),
+        [overridesPath(workspace)],
+      );
+      expect(fileExists(overridesPath(workspace)), isFalse);
+    }
+
+    test(
+      'deletes files with empty melos-managed dependency_overrides',
+      () => expectDeleted(
+        '# melos_managed_dependency_overrides: b\ndependency_overrides:\n',
+      ),
+    );
+
+    test(
+      'deletes files with only the melos-managed marker comment',
+      () => expectDeleted('# melos_managed_dependency_overrides: b\n'),
+    );
+
+    test(
+      'deletes files with the marker comment and an empty mapping',
+      () => expectDeleted('# melos_managed_dependency_overrides: b\n{}\n'),
+    );
+
     test('preserves user-defined overrides', () async {
       final workspace = await createWorkspaceWithOverrides(
         '$legacyOverrides  other:\n    path: ../../other\n',
