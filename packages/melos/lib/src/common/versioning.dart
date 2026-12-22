@@ -379,6 +379,9 @@ Version incrementBuildNumber(Version currentVersion) {
       currentVersion.major,
       currentVersion.minor,
       currentVersion.patch,
+      pre: currentVersion.isPreRelease
+          ? currentVersion.preRelease.join('.')
+          : null,
       build: nextBuildNumber.toString(),
     );
   }
