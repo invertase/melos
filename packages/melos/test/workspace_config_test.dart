@@ -194,6 +194,40 @@ void main() {
         );
       });
 
+      test('throws if includeCommitId is enabled without a repository', () {
+        expect(
+          () => MelosWorkspaceConfig(
+            name: 'melos_test',
+            packages: const [],
+            commands: const CommandConfigs(
+              version: VersionCommandConfigs(includeCommitId: true),
+            ),
+            path: testWorkspacePath,
+          ),
+          throwsMelosConfigException(
+            message:
+                'repository must be specified if '
+                'commands/version/includeCommitId is true',
+          ),
+        );
+      });
+
+      test('accepts includeCommitId with a repository', () async {
+        final workspace = await createTemporaryWorkspace(workspacePackages: []);
+        expect(
+          MelosWorkspaceConfig(
+            name: 'melos_test',
+            packages: const [],
+            repository: GitHubRepository(owner: 'invertase', name: 'melos'),
+            commands: const CommandConfigs(
+              version: VersionCommandConfigs(includeCommitId: true),
+            ),
+            path: workspace.path,
+          ).commands.version.includeCommitId,
+          isTrue,
+        );
+      });
+
       test('accepts workspaceTag in fixed mode', () async {
         final workspace = await createTemporaryWorkspace(workspacePackages: []);
         expect(
