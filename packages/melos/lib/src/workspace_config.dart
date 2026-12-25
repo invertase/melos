@@ -745,6 +745,13 @@ class MelosWorkspaceConfig {
       );
     }
 
+    if (commands.version.includeCommitId && repository == null) {
+      throw MelosConfigException(
+        'repository must be specified if commands/version/includeCommitId is '
+        'true',
+      );
+    }
+
     if (commands.version.workspaceTag &&
         commands.version.mode != VersioningMode.fixed) {
       throw MelosConfigException(

@@ -120,34 +120,6 @@ void main() {
     );
   });
 
-  group('includeCommitId without repository', () {
-    test(
-      'adds commit id without throwing when no repository is configured',
-      () {
-        final workspaceBuilder =
-            VirtualWorkspaceBuilder(
-              '''
-    command:
-      version:
-        includeCommitId: true
-    ''',
-            )..addPackage(
-              '''
-      name: test_pkg
-      ''',
-            );
-        final workspace = workspaceBuilder.build();
-        final package = workspace.allPackages['test_pkg']!;
-        final commit = testCommit(message: 'fix: a');
-
-        expect(
-          renderCommitPackageUpdate(workspace, package, commit),
-          contains('**FIX**: a. (${commit.id.substring(0, 8)})'),
-        );
-      },
-    );
-  });
-
   group('includeDateInChangelogEntry', () {
     test('should not include date by default', () {
       final changelogEntryDate = DateTime.now().toFormattedString();
