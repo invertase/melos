@@ -37,7 +37,7 @@ repositories with git and Pub.**
 It is in active development and is in use on projects such as
 [FlutterFire](https://github.com/firebase/flutterfire) and
 [Flame](https://github.com/flame-engine/flame), see
-[Projects using Melos](https://melos.invertase.dev/~melos-latest/projects)
+[Projects using Melos](https://melos.invertase.dev/projects)
 for more projects.
 
 Melos is for applications just as much as it is for packages that are published
@@ -80,7 +80,7 @@ and publish them based on
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
 Learn more about Melos from the
-[docs](https://melos.invertase.dev/~melos-latest/).
+[docs](https://melos.invertase.dev/).
 
 ## Migrate to Melos 8.x.x
 
@@ -136,7 +136,7 @@ needed:
 > root as a package, you can enable `useRootAsPackage: true` in the melos
 > configuration to maintain this behavior, or restructure your project to
 > move the main application to a subdirectory. See the
-> [Configuration Overview](https://melos.invertase.dev/~melos-latest/configuration/overview#userootaspackage)
+> [Configuration Overview](https://melos.invertase.dev/configuration/overview#userootaspackage)
 > for details.
 
 After the migration, your root `pubspec.yaml` file would now look something
@@ -171,7 +171,7 @@ resolution: workspace
 > Melos 8.x.x requires Dart SDK 3.9.0 or newer.
 
 If you are already on Melos 7.x.x only step 5 applies. See the
-[migration guide](https://melos.invertase.dev/~melos-latest/migration)
+[migration guide](https://melos.invertase.dev/migration)
 for more details.
 
 ## GitHub Action
@@ -275,9 +275,9 @@ melos:
 ```
 
 See the
-[Getting Started](https://melos.invertase.dev/~melos-latest/getting-started/single-package)
+[Getting Started](https://melos.invertase.dev/getting-started/single-package)
 page and the
-[Configuration Overview](https://melos.invertase.dev/~melos-latest/configuration/overview#userootaspackage)
+[Configuration Overview](https://melos.invertase.dev/configuration/overview#userootaspackage)
 for more details.
 
 ## What can Melos do?
@@ -290,18 +290,18 @@ for more details.
     retained and incremented, so `1.2.3+45` becomes `1.3.0+46`. Since
     applications are private (`publish_to: none`) they are only versioned when
     you pass `--all` to `melos version` or set
-    [`versionPrivatePackages: true`](https://melos.invertase.dev/~melos-latest/configuration/overview#versionprivatepackages).
+    [`versionPrivatePackages: true`](https://melos.invertase.dev/configuration/overview#versionprivatepackages).
 - 📜 Pre-define advanced custom scripts for your workspace in your root
   `pubspec.yaml` configuration to use via `melos run [scriptName]`. Anyone
   contributing to your workspace can just run `melos run` to be prompted to
   select a script from a list with descriptions of each script.
   - Scripts can even
-    [prompt to select a package](https://melos.invertase.dev/~melos-latest/configuration/scripts#packagefilters)
+    [prompt to select a package](https://melos.invertase.dev/configuration/scripts#packagefilters)
     to run against with pre-defined filters.
 - ⚡ Execute commands across your packages easily with
   `melos exec -- <command here>` with additional concurrency and fail-fast
   options.
-  - [Environment variables](https://melos.invertase.dev/~melos-latest/environment-variables)
+  - [Environment variables](https://melos.invertase.dev/environment-variables)
     containing various information about the current package and the workspace
     are available in each execution.
   - Can be combined with all package filters.
@@ -320,7 +320,7 @@ for more details.
     - Include only packages with names matching the given glob.
   - `--category=<glob>`
     - Include only packages with
-      [categories](https://melos.invertase.dev/~melos-latest/configuration/overview#categories)
+      [categories](https://melos.invertase.dev/configuration/overview#categories)
       matching the given glob.
   - `--ignore=<glob>`
     - Exclude packages with names matching the given glob.
@@ -346,14 +346,14 @@ for more details.
     - Applies a filter after the dependencies and dependents have been
       included.
 - ♨️ Advanced support for IntelliJ IDEs with automatic creation of
-  [run configurations for workspace defined scripts and more](https://melos.invertase.dev/~melos-latest/ide-support)
+  [run configurations for workspace defined scripts and more](https://melos.invertase.dev/ide-support)
   on workspace bootstrap.
   - Integration with VS Code through an [extension][melos-code].
 
 ## Getting Started
 
 Go to the
-[Getting Started](https://melos.invertase.dev/~melos-latest/getting-started)
+[Getting Started](https://melos.invertase.dev/getting-started)
 page of the [documentation](https://melos.invertase.dev/~melos-latest) to start
 using Melos.
 
@@ -447,7 +447,7 @@ Add a README badge to your project to show it off:
 ```
 
 You can also submit a PR to add your project to the list of
-[projects using Melos](https://melos.invertase.dev/~melos-latest/projects),
+[projects using Melos](https://melos.invertase.dev/projects),
 by updating the
 [docs](https://github.com/invertase/melos/edit/main/docs/projects.mdx).
 
