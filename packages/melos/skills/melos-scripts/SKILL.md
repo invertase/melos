@@ -280,7 +280,7 @@ command:
 
 ## References
 
-- Scripts: https://melos.invertase.dev/~melos-latest/configuration/scripts
+- Scripts: https://melos.invertase.dev/configuration/scripts
 - Environment variables:
-  https://melos.invertase.dev/~melos-latest/environment-variables
-- Run command: https://melos.invertase.dev/~melos-latest/reference/commands/run
+  https://melos.invertase.dev/environment-variables
+- Run command: https://melos.invertase.dev/reference/commands/run
