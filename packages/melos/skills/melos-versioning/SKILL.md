@@ -200,10 +200,10 @@ never merge the hot-fix branch back.
 ## References
 
 - Automated releases:
-  https://melos.invertase.dev/~melos-latest/guides/automated-releases
+  https://melos.invertase.dev/guides/automated-releases
 - Hot-fix releases:
-  https://melos.invertase.dev/~melos-latest/guides/hot-fix-releases
-- Version command: https://melos.invertase.dev/~melos-latest/reference/commands/version
-- Publish command: https://melos.invertase.dev/~melos-latest/reference/commands/publish
+  https://melos.invertase.dev/guides/hot-fix-releases
+- Version command: https://melos.invertase.dev/reference/commands/version
+- Publish command: https://melos.invertase.dev/reference/commands/publish
 - Cherry-pick command:
-  https://melos.invertase.dev/~melos-latest/reference/commands/cherry-pick
+  https://melos.invertase.dev/reference/commands/cherry-pick
