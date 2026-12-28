@@ -168,6 +168,6 @@ Melos 3 to 4:
 ## References
 
 - Migrations guide:
-  https://melos.invertase.dev/~melos-latest/migration
+  https://melos.invertase.dev/migration
 - Configuration overview:
-  https://melos.invertase.dev/~melos-latest/configuration/overview
+  https://melos.invertase.dev/configuration/overview
