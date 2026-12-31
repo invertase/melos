@@ -316,6 +316,32 @@ void main() {
         )!.isBreakingChange,
         isFalse,
       );
+      expect(
+        ConventionalCommit.tryParse(
+          'docs(scope): foo bar \n\nBREAKING-CHANGE: I broke something.',
+        )!.isBreakingChange,
+        isTrue,
+      );
+      // Confirm exact matching of `BREAKING-CHANGE: ` (with space after colon).
+      expect(
+        ConventionalCommit.tryParse(
+          'docs(scope): foo bar \n\nBREAKING-CHANGE:I broke something.',
+        )!.isBreakingChange,
+        isFalse,
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING-CHANGE: footer',
+        )!.isBreakingChange,
+        isFalse,
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'fix: keep the old API\n\n'
+          'This is not a BREAKING-CHANGE: existing callers keep working.',
+        )!.isBreakingChange,
+        isFalse,
+      );
     });
 
     test('breakingChangeDescription', () {
@@ -384,6 +410,33 @@ void main() {
           'docs: explain the BREAKING CHANGE: footer',
         )!.breakingChangeDescription,
         isNull,
+      );
+
+      // Should be equal to the BREAKING-CHANGE footer message if specified.
+      expect(
+        ConventionalCommit.tryParse(
+          'docs(scope): foo bar \n\nBREAKING-CHANGE: I broke something.',
+        )!.breakingChangeDescription,
+        equals('I broke something.'),
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING-CHANGE: footer\n\n'
+          'BREAKING-CHANGE: The footer is now required.',
+        )!.breakingChangeDescription,
+        equals('The footer is now required.'),
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'docs: explain the BREAKING-CHANGE: footer',
+        )!.breakingChangeDescription,
+        isNull,
+      );
+      expect(
+        ConventionalCommit.tryParse(
+          'feat!: header description\n\nBREAKING-CHANGE: footer description',
+        )!.breakingChangeDescription,
+        equals('footer description'),
       );
     });
 
@@ -521,6 +574,41 @@ Refs #123
           'Refs #123 #1234',
         ]),
       );
+    });
+
+    test('BREAKING-CHANGE footer is excluded from body and footers', () {
+      const commitWithBody =
+          '''
+feat: change api
+
+$bodyExample
+
+BREAKING-CHANGE: old api removed
+Reviewed-by: @fooBarUser
+Refs #123
+''';
+      final parsedWithBody = ConventionalCommit.tryParse(commitWithBody)!;
+      expect(parsedWithBody.isBreakingChange, isTrue);
+      expect(
+        parsedWithBody.breakingChangeDescription,
+        equals('old api removed'),
+      );
+      expect(parsedWithBody.body, equals(bodyExample.trim()));
+      expect(
+        parsedWithBody.footers,
+        equals(['Reviewed-by: @fooBarUser', 'Refs #123']),
+      );
+
+      final parsedWithoutBody = ConventionalCommit.tryParse(
+        'feat: change api\n\nBREAKING-CHANGE: old api removed',
+      )!;
+      expect(parsedWithoutBody.isBreakingChange, isTrue);
+      expect(
+        parsedWithoutBody.breakingChangeDescription,
+        equals('old api removed'),
+      );
+      expect(parsedWithoutBody.body, isNull);
+      expect(parsedWithoutBody.footers, isEmpty);
     });
   });
 }

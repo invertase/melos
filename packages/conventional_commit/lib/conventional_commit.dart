@@ -5,7 +5,7 @@ final _conventionalCommitHeaderRegex = RegExp(
 );
 
 final _breakingChangeRegex = RegExp(
-  r'^BREAKING( CHANGE)?: (?<description>.*$)',
+  r'^BREAKING([ -]CHANGE)?: (?<description>.*$)',
   multiLine: true,
 );
 
@@ -128,7 +128,8 @@ class ConventionalCommit {
         .where(
           (footer) =>
               !footer.startsWith('BREAKING: ') &&
-              !footer.startsWith('BREAKING CHANGE: '),
+              !footer.startsWith('BREAKING CHANGE: ') &&
+              !footer.startsWith('BREAKING-CHANGE: '),
         )
         .toList();
 
