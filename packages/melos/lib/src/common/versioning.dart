@@ -101,7 +101,13 @@ Version nextPrereleaseVersion(
   String? preid,
 }) {
   if (currentVersion.isPreRelease) {
-    final currentPre = currentVersion.preRelease.length == 2
+    // The second prerelease component is not always an int, e.g.
+    // 1.0.0-alpha.beta. Treat a non-integer component like a missing
+    // counter so the next prerelease starts at 0 for the requested
+    // preid instead of crashing on a cast.
+    final currentPre =
+        currentVersion.preRelease.length == 2 &&
+            currentVersion.preRelease[1] is int
         ? currentVersion.preRelease[1] as int
         : -1;
     // Note we preserve the current prereleases preid if no preid option
