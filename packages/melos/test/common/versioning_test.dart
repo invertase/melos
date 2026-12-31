@@ -460,6 +460,24 @@ const _versioningTestCases = [
     '1.0.0-beta.4',
     SemverReleaseType.patch,
   ),
+  // A two-component prerelease whose second component is not an
+  // integer (valid SemVer, e.g. 1.0.0-alpha.beta) combined with an
+  // explicit preid should reset to the requested preid instead of
+  // crashing on a cast.
+  VersioningTestCase(
+    '1.0.0-alpha.beta',
+    '1.0.0-beta.0',
+    SemverReleaseType.patch,
+    requestedPreId: 'beta',
+    shouldMakePrereleaseVersion: true,
+  ),
+  VersioningTestCase(
+    '1.0.0-alpha.beta',
+    '1.0.0-alpha.0',
+    SemverReleaseType.patch,
+    requestedPreId: 'alpha',
+    shouldMakePrereleaseVersion: true,
+  ),
 
   // Nullsafety
   //  - Going from non-null to a first nullsafety release.
